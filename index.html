@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acier</title>
+<meta name="description" content="Le petit jeu d'arcade pour se lancer. Gratuit, anonyme, open source.">
+<meta name="theme-color" content="#0d0b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Acier">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+/* ACIER — petit jeu d'arcade pour se lancer. Une seule colonne, look borne d'arcade : fond nuit, jaune arcade, pixels. */
+:root{
+  color-scheme:dark;
+  --bg:#0d0b1a; --panel:#17142b; --line:#2c2752; --text:#f4f1ff; --muted:#9b95c9;
+  --accent:#ffcc00; --hot:#ff3d6e; --go:#2bd96b; --cool:#3ab8ff; --calm:#a66bff; --warm:#ff8a3d;
+  --px:"Press Start 2P", ui-monospace, "Courier New", monospace;
+  --ui:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ink:#1a1400; --ink2:#062312; --edge:#000; --r:0px;
+}
+/* ---------- 3 styles au choix (Profil → Style) ---------- */
+/* 🌆 NÉON : synthwave, violet nuit, magenta et cyan qui brillent, coins arrondis */
+html[data-theme="neon"]{
+  --bg:#12041f; --panel:#1f0a3a; --line:#43207a; --text:#fff4ff; --muted:#c3a9e8;
+  --accent:#ff2fd1; --hot:#00e5ff; --go:#5dff9a; --cool:#00e5ff; --calm:#b98cff; --warm:#ffb347;
+  --ink:#16001f; --ink2:#032012; --edge:rgba(0,0,0,.45); --r:14px;
+  --glow:rgba(255,47,209,.18); --glow2:rgba(255,47,209,.55); --glow-hot:rgba(0,229,255,.35); --bg-glow:#3a0f6b;
+}
+html[data-theme="neon"] body{background:radial-gradient(120% 60% at 50% 0%,var(--bg-glow) 0%,var(--bg) 60%) fixed}
+html[data-theme="neon"] .panel,html[data-theme="neon"] .btn,html[data-theme="neon"] .chip,html[data-theme="neon"] .icon,
+html[data-theme="neon"] .kpi,html[data-theme="neon"] .badge,html[data-theme="neon"] details.blk{box-shadow:0 0 18px var(--glow)}
+html[data-theme="neon"] .big{box-shadow:0 0 28px var(--glow2),0 0 0 3px var(--hot) inset;animation:none}
+html[data-theme="neon"] .title{text-shadow:0 0 12px var(--accent),0 0 28px var(--accent)}
+html[data-theme="neon"] .contest{box-shadow:0 0 22px var(--glow-hot)}
+html[data-theme="neon"] .tabbar button.mid{box-shadow:0 0 22px var(--glow2)}
+html[data-theme="neon"] body::after{opacity:.35}
+/* ✨ CLASSIQUE (par défaut) : l'univers Moniotte, propre et net : nuit bleutée, cartes arrondies, dégradé orange → rose */
+html[data-theme="classic"]{
+  --bg:#0b0d12; --panel:#151a24; --line:#2a3242; --text:#fff; --muted:#9aa3b5;
+  --accent:#ff4d1a; --hot:#ff2e63; --go:#22d38a; --cool:#1570ef; --calm:#8a2bf0; --warm:#ffd60a;
+  --ink:#0b0d12; --ink2:#04140c; --edge:transparent; --r:18px;
+  --px:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html[data-theme="classic"] body::after{display:none}
+html[data-theme="classic"] .px{font-weight:900;letter-spacing:0;zoom:1.45}
+html[data-theme="classic"] .px .px,html[data-theme="classic"] .lb .px{zoom:1}
+html[data-theme="classic"] .lb{zoom:1.6}
+html[data-theme="classic"] .btn{font-size:.95rem;font-weight:800;font-family:var(--ui)}
+html[data-theme="classic"] .chip{font-size:.85rem;font-weight:800;font-family:var(--ui)}
+html[data-theme="classic"] .title{zoom:1.25;font-style:italic;text-shadow:none;background:linear-gradient(90deg,var(--accent),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="classic"] .panel{border-width:1px;box-shadow:none}
+html[data-theme="classic"] .btn,html[data-theme="classic"] .chip,html[data-theme="classic"] .icon{border-width:1px;box-shadow:none;border-radius:14px}
+html[data-theme="classic"] .big{border:0;border-radius:26px;box-shadow:0 10px 30px rgba(255,46,99,.3);animation:none;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--hot));font-family:var(--ui);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(1.5rem,7vw,2rem);line-height:1.05;padding:26px 18px}
+html[data-theme="classic"] .big small{display:block;margin-top:8px;font-family:var(--ui);font-size:1rem;font-weight:800;font-style:normal;text-transform:none;opacity:.92}
+html[data-theme="classic"] .tabbar{background:rgba(11,13,18,.92);backdrop-filter:blur(10px)}
+html[data-theme="classic"] .tabbar button{border-radius:14px}
+html[data-theme="classic"] .tabbar button.mid{border:0;box-shadow:0 8px 24px rgba(255,46,99,.35);color:#fff;background:linear-gradient(135deg,var(--accent),var(--hot))}
+html[data-theme="classic"] .lb li.me{border-radius:12px}
+/* 🎮 GAME BOY : écran vert 4 tons, comme la console de 1989 */
+html[data-theme="gameboy"]{
+  color-scheme:light;
+  --bg:#9bbc0f; --panel:#8bac0f; --line:#306230; --text:#0f380f; --muted:#306230;
+  --accent:#0f380f; --hot:#306230; --go:#306230; --cool:#306230; --calm:#306230; --warm:#306230;
+  --ink:#9bbc0f; --ink2:#9bbc0f; --edge:#0f380f; --r:0px;
+}
+html[data-theme="gameboy"] body::after{opacity:.25}
+.panel,.btn,.chip,.big,.field,.day,.badge,.kpi,.icon,.tabbar button,.langs,.gauge,details.blk,.colors button,.lb li.me{border-radius:var(--r)}
+/* lisibilité : la police pixel pour les titres et les chiffres, une police nette pour les petits textes */
+.tabbar button small,.kpi span,.badge span{font-family:var(--ui)!important;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.tabbar button small{font-size:.62rem!important}
+.kpi span{font-size:.66rem!important}
+.badge span{font-size:.66rem!important;line-height:1.25!important}
+.hint{font-size:.9rem}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* choix du style, tout en haut du Profil */
+.stylebox{border-color:var(--accent)}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.themecard{display:flex;flex-direction:column;gap:8px;padding:7px;border:3px solid var(--line);background:var(--bg);border-radius:var(--r);min-width:0}
+.themecard.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.tprev{height:84px;border:2px solid;border-radius:calc(var(--r) / 2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.tprev b{font-family:var(--px);font-size:.5rem}
+.tprev i{display:block;width:68%;height:9px}
+.tname{font-family:var(--ui);font-weight:800;font-size:.74rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.themecard.on .tname{color:var(--accent)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--ui);overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:inherit}
+.px{font-family:var(--px);letter-spacing:.02em;line-height:1.5}
+/* scanlines discrètes */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:3px solid var(--line);padding:14px;box-shadow:4px 4px 0 var(--edge)}
+.panel h2{margin:0 0 10px;font-size:.7rem;color:var(--accent)}
+.hint{color:var(--muted);font-size:.85rem;margin:0;line-height:1.4}
+.btn{display:block;width:100%;padding:14px;border:3px solid var(--line);background:var(--panel);font-family:var(--px);font-size:.62rem;box-shadow:4px 4px 0 var(--edge);text-align:center}
+.btn:active,.big:active,.chip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--edge)}
+.btn.yes{background:var(--go);color:var(--ink2);border-color:var(--go)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.danger{color:var(--hot)}
+.btn.armed{background:var(--hot);color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* en-tête */
+.top{display:flex;align-items:center;gap:10px}
+.top .score{flex:1;font-size:.7rem;color:var(--accent)}
+.icon{width:44px;height:44px;border:3px solid var(--line);background:var(--panel);font-size:1.2rem;box-shadow:3px 3px 0 var(--edge)}
+canvas.mini{width:40px;height:40px;image-rendering:pixelated}
+.title{margin:4px 0 0;text-align:center;font-size:clamp(1rem,6vw,1.5rem);color:var(--accent);text-shadow:3px 3px 0 var(--hot);overflow-wrap:anywhere}
+.stage{height:min(34vh,260px);display:flex;justify-content:center}
+.stage canvas{height:100%;aspect-ratio:1;image-rendering:pixelated;max-width:100%}
+/* le gros bouton */
+.big{width:100%;padding:22px 14px;background:var(--accent);color:var(--ink);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--hot);font-family:var(--px);font-size:clamp(.95rem,5vw,1.25rem);text-align:center;animation:blink 1.6s steps(2) infinite}
+.big small{display:block;margin-top:10px;font-size:.52rem;opacity:.85;line-height:1.6}
+@keyframes blink{50%{box-shadow:6px 6px 0 var(--cool)}}
+@media (prefers-reduced-motion:reduce){.big{animation:none}}
+/* puces */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips.wrapit{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;padding:10px 12px;border:3px solid var(--line);background:var(--panel);font-family:var(--px);font-size:.55rem;box-shadow:3px 3px 0 var(--edge);max-width:100%}
+.chip.on{background:var(--accent);color:var(--ink);border-color:var(--edge)}
+/* semaine */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.day{aspect-ratio:1;border:3px solid var(--line);background:var(--bg);font-family:var(--px);font-size:.55rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;max-width:100%}
+.day b{font-size:.8rem}
+.day.done{background:var(--go);color:var(--ink2);border-color:var(--edge)}
+.day.off{opacity:.45;background:repeating-linear-gradient(45deg,var(--bg) 0 4px,var(--panel) 4px 8px)}
+.day.today{outline:3px solid var(--accent);outline-offset:-3px}
+/* hi-scores */
+.hs{list-style:none;margin:0;padding:0;font-family:var(--px);font-size:.58rem}
+.hs li{display:flex;gap:10px;padding:7px 0;border-bottom:2px dashed var(--line)}
+.hs li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs li:first-child{color:var(--accent)}
+.foot{text-align:center;font-size:.75rem}
+/* barre d'onglets en bas */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;gap:6px;
+  padding:6px max(16px,calc((100vw - 560px) / 2)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:3px solid var(--line)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;font-size:1.25rem;color:var(--muted);border:3px solid transparent;min-height:58px}
+.tabbar button small{font-family:var(--px);font-size:.36rem;white-space:nowrap}
+.tabbar button.on{color:var(--accent);border-color:var(--line);background:var(--bg)}
+.tabbar button.mid{background:var(--accent);color:var(--ink);border:3px solid var(--edge);box-shadow:4px 4px 0 var(--hot);transform:translateY(-12px);padding:12px 4px;font-size:1.5rem}
+.tabbar button.mid.on{outline:3px solid var(--text);outline-offset:2px;background:var(--accent);color:var(--ink)}
+.wrap.tabbed{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.tabbar button{min-width:0}
+/* choix de langue FR | EN dans l'en-tête */
+.langs{display:flex;flex:none;border:3px solid var(--line)}
+.langs button{padding:7px 9px;font-family:var(--px);font-size:.5rem;color:var(--muted);min-height:36px}
+.langs button.on{background:var(--accent);color:var(--ink)}
+.sub{margin:-6px 0 0;text-align:center;font-size:.55rem;color:var(--muted)}
+/* concours de la semaine */
+.contest{border-color:var(--accent);box-shadow:4px 4px 0 var(--hot)}
+.contest .tag{font-size:.5rem;color:var(--accent);white-space:nowrap}
+.big3{font-size:1.1rem;color:var(--text)}
+.big3 small{font-size:.5rem;color:var(--muted)}
+.gauge{height:14px;border:3px solid var(--line);margin-top:8px;background:var(--bg)}
+.gauge i{display:block;height:100%;background:var(--go)}
+.done-card{text-align:center;border-color:var(--go)}
+.done-card .px{color:var(--go);font-size:.75rem;margin:0 0 8px}
+.shortcut{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-size:.6rem}
+/* programme détaillé */
+details.blk{border:3px solid var(--line);background:var(--bg);margin-bottom:8px}
+details.blk summary{padding:12px;font-size:.55rem;cursor:pointer;list-style-position:inside}
+details.blk summary small{color:var(--muted);font-size:.45rem}
+details.blk ol{margin:0;padding:0 12px 12px 28px}
+details.blk li{padding:5px 0;font-weight:700;display:flex;gap:8px;align-items:center}
+details.blk li span{flex:1;min-width:0}
+details.blk li em{color:var(--muted);font-style:normal;font-size:.85rem}
+details.blk li a{text-decoration:none;padding:4px 8px;border:2px solid var(--line);font-size:.7rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{border:3px solid var(--line);background:var(--bg);padding:10px 4px;text-align:center}
+.kpi b{display:block;font-family:var(--px);font-size:.95rem;color:var(--accent)}
+.kpi span{display:block;font-family:var(--px);font-size:.4rem;color:var(--muted);margin-top:6px;line-height:1.5}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.badge{border:3px solid var(--line);background:var(--bg);padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.badge i{font-style:normal;font-size:1.5rem;line-height:1}
+.badge span{font-family:var(--px);font-size:.42rem;line-height:1.5}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.lb{list-style:none;margin:0;padding:0;font-family:var(--px);font-size:.56rem}
+.lb li{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:2px dashed var(--line)}
+.lb li i{width:12px;height:12px;flex:none;border:2px solid var(--edge)}
+.lb li span:nth-child(3){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li span:first-child{min-width:2.4em}
+.lb li:first-child{color:var(--accent)}
+.lb li.me{background:var(--accent);color:var(--ink)}
+.lb li.gap{justify-content:center;color:var(--muted)}
+.invitebig{margin:12px 0 2px;padding:16px;font-size:.7rem}
+.invitebig small{display:block;margin-top:6px;font-family:var(--ui);font-size:.8rem;font-weight:700;opacity:.85;text-transform:none}
+html[data-theme="classic"] .invitebig{font-size:1.15rem;font-weight:900;border-radius:20px;border:0;background:var(--go);color:#04140c}
+.lb li.up{animation:upflash 1s steps(2) 4}
+@keyframes upflash{50%{background:var(--hot);color:var(--ink)}}
+.live{animation:blink 1.2s steps(2) infinite;color:var(--hot)}
+@keyframes blink{50%{opacity:.35}}
+.feed{list-style:none;margin:0;padding:0;font-size:.85rem}
+.feed li{display:flex;align-items:center;gap:8px;padding:6px 2px}
+.feed li i{width:10px;height:10px;flex:none;border:2px solid var(--edge)}
+.feed li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--px);font-size:.55rem}
+.feed li small{color:var(--muted);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;
+  background:var(--accent);color:var(--ink);border:3px solid var(--edge);border-radius:var(--r);padding:12px 16px;font-weight:800;width:min(92vw,380px);text-align:center;transition:.25s;font-family:var(--ui)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.lb li.up,.live{animation:none}}
+/* accueil 3 questions */
+.ob h1{font-size:.9rem;color:var(--accent);margin:8px 0 4px;line-height:1.6}
+.field{width:100%;padding:14px;background:var(--bg);border:3px solid var(--line);color:var(--text);font-family:var(--px);font-size:.75rem}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:40px;height:40px;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.colors button.on{outline:3px solid var(--text);outline-offset:2px}
+.mins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mins .chip{padding:22px 6px;font-size:.8rem;text-align:center}
+/* routine : liste d'exercices */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:42vh;overflow:auto}
+.grid button{padding:10px 8px;border:2px solid var(--line);background:var(--bg);text-align:left;font-size:.85rem;font-weight:700}
+.picked{display:flex;flex-wrap:wrap;gap:6px}
+.picked button{padding:6px 8px;background:var(--accent);color:var(--ink);font-size:.8rem;font-weight:800}
+/* feuilles (fenêtres du bas) */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:var(--panel);border-top:3px solid var(--accent);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font-size:.75rem;color:var(--accent)}
+/* séance */
+#session{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));--k:var(--hot)}
+#session[data-kind="warm"]{--k:var(--warm)}
+#session[data-kind="calm"]{--k:var(--calm)}
+#session[data-kind="pause"]{--k:var(--cool)}
+#session[data-kind="water"]{--k:var(--cool)}
+.s-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--px);font-size:.55rem;color:var(--muted)}
+.s-top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;border:2px solid var(--line);margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--k)}
+.s-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;gap:6px}
+.s-ava{flex:1 1 0;min-height:90px;width:100%;display:flex;justify-content:center}
+.s-ava canvas{height:100%;aspect-ratio:1;max-width:100%;image-rendering:pixelated}
+#sTime{font-family:var(--px);font-size:min(26vw,18vh);color:var(--k);text-shadow:5px 5px 0 var(--edge);line-height:1}
+#sName{font-family:var(--px);font-size:clamp(.85rem,4.6vw,1.2rem);line-height:1.5;overflow-wrap:anywhere}
+#sTip{color:var(--muted);font-size:.92rem;max-width:30em;line-height:1.35}
+#sNext{font-family:var(--px);font-size:.52rem;color:var(--muted)}
+.s-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.s-links a,.s-links button{padding:8px 10px;border:2px solid var(--line);font-family:var(--px);font-size:.5rem;text-decoration:none}
+#session.paused #sTime{opacity:.4}
+.s-ring,.s-tag{display:none}
+/* ✨ CLASSIQUE : écran de séance façon Moniotte : fond plein couleur de l'exercice, avatar blanc dans une carte, gros anneau blanc */
+html[data-theme="classic"] #session{--k:#e8361a;background:var(--k);color:#fff;font-family:var(--ui)}
+html[data-theme="classic"] #session[data-kind="warm"]{--k:#0b9f7c}
+html[data-theme="classic"] #session[data-kind="calm"]{--k:#2f6f9f}
+html[data-theme="classic"] #session[data-kind="pause"]{--k:#3c4a63}
+html[data-theme="classic"] #session[data-kind="water"]{--k:#1570ef}
+html[data-theme="classic"] #session::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.38))}
+html[data-theme="classic"] #session>*{position:relative}
+html[data-theme="classic"] .s-top{zoom:1;font-family:var(--ui);font-weight:900;font-size:clamp(.95rem,4.4vw,1.2rem);color:#fff;text-transform:uppercase}
+html[data-theme="classic"] .bar{height:9px;border:0;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden}
+html[data-theme="classic"] .bar i{background:#fff;border-radius:99px}
+html[data-theme="classic"] .s-ava{position:relative;max-width:520px;border-radius:22px;background:rgba(0,0,0,.28);padding:40px 10px 12px}
+html[data-theme="classic"] .s-ava canvas{width:100%;aspect-ratio:auto;image-rendering:auto}
+html[data-theme="classic"] canvas[data-ava]{image-rendering:auto}
+html[data-theme="classic"] .s-tag{display:block;position:absolute;left:10px;top:10px;font-weight:900;font-style:italic;background:rgba(0,0,0,.35);padding:5px 11px;border-radius:99px;font-size:.78rem;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="classic"] .s-time{position:relative;flex:none;width:min(58vw,30vh);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+html[data-theme="classic"] .s-ring{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+html[data-theme="classic"] .s-ring circle{fill:none;stroke-width:7}
+html[data-theme="classic"] .s-ring .track{stroke:rgba(0,0,0,.28)}
+html[data-theme="classic"] .s-ring .prog{stroke:#fff;stroke-linecap:round;transition:stroke-dasharray .25s linear}
+html[data-theme="classic"] #sTime{font-family:var(--ui);font-weight:900;font-size:min(28vw,14vh);color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.25);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+html[data-theme="classic"] #sName{font-family:var(--ui);font-weight:900;text-transform:uppercase;font-size:clamp(1.7rem,8.6vw,3.2rem);line-height:1;text-wrap:balance;text-shadow:0 3px 14px rgba(0,0,0,.25)}
+html[data-theme="classic"] #sTip{color:#fff;opacity:.9;font-weight:700}
+html[data-theme="classic"] #sNext{font-family:var(--ui);font-weight:800;font-size:clamp(.95rem,4.3vw,1.15rem);color:#fff;background:rgba(0,0,0,.2);padding:7px 14px;border-radius:14px;zoom:1}
+html[data-theme="classic"] #sNext:empty{display:none}
+html[data-theme="classic"] .s-links a,html[data-theme="classic"] .s-links button,html[data-theme="classic"] .mv{font-family:var(--ui);font-weight:800;font-size:.88rem;background:rgba(0,0,0,.3);color:#fff;border:0;border-radius:12px;padding:8px 14px}
+html[data-theme="classic"] .ctrl{gap:10px}
+html[data-theme="classic"] .ctrl button{min-height:74px;border:0;border-radius:20px;background:rgba(0,0,0,.28);color:#fff;box-shadow:none;font-size:1.6rem}
+html[data-theme="classic"] .ctrl button small{font-family:var(--ui);font-weight:900;font-size:.72rem;text-transform:uppercase}
+html[data-theme="classic"] .ctrl .main{background:#fff;color:#111}
+html[data-theme="classic"] .ctrl .armed{background:#000;color:#ff6b5a}
+html[data-theme="classic"] #session.paused #sTime{opacity:.55}
+/* écran large (ordi, tablette à l'horizontale) : la carte avatar à gauche, le chrono à droite, comme Moniotte */
+@media (min-width:760px) and (min-aspect-ratio:5/4){
+  html[data-theme="classic"] .s-main{display:grid;grid-template-columns:1fr 1fr;column-gap:3vw;align-items:center;justify-items:center;
+    grid-template-areas:"ava ." "ava time" "ava name" "ava next" "ava tip" "ava links" "ava move" "ava .";grid-template-rows:1fr repeat(6,auto) 1fr}
+  html[data-theme="classic"] .s-ava{grid-area:ava;align-self:stretch;max-width:none;height:100%}
+  html[data-theme="classic"] .s-time{grid-area:time;width:min(30vw,42vh)}
+  html[data-theme="classic"] #sTime{font-size:min(12vw,18vh)}
+  html[data-theme="classic"] #sName{grid-area:name;font-size:clamp(2rem,4.4vw,4rem)}
+  html[data-theme="classic"] #sNext{grid-area:next}
+  html[data-theme="classic"] #sTip{grid-area:tip}
+  html[data-theme="classic"] .s-links{grid-area:links}
+  html[data-theme="classic"] #sMove{grid-area:move}
+  html[data-theme="classic"] .ctrl{width:min(760px,100%);margin-inline:auto}
+}
+.mv{font-family:var(--px);font-size:.5rem;padding:6px 10px;border:2px solid var(--line);color:var(--muted)}
+.mv.on{color:var(--ink2);background:var(--go);border-color:var(--edge)}
+.ctrl{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px;margin-top:8px}
+.ctrl button{min-height:66px;border:3px solid var(--line);background:var(--panel);font-size:1.3rem;box-shadow:3px 3px 0 var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ctrl button small{font-family:var(--px);font-size:.42rem}
+.ctrl .main{background:var(--k);color:var(--edge);border-color:var(--edge)}
+.ctrl .armed{background:var(--hot);color:#fff}
+#cd{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#cdNum{font-family:var(--px);font-size:min(30vw,22vh);color:var(--accent);text-shadow:6px 6px 0 var(--hot)}
+/* victoire */
+.win{text-align:center;align-items:center}
+.win .pts{font-family:var(--px);font-size:clamp(1.6rem,10vw,2.6rem);color:var(--go);text-shadow:4px 4px 0 var(--edge);margin:6px 0}
+.win ul{list-style:none;padding:0;margin:0;font-family:var(--px);font-size:.55rem;line-height:2.2;color:var(--muted)}
+@media (min-width:900px){ .wrap{max-width:560px} }
+</style>
+</head>
+<body>
+<main id="screen" class="wrap"></main>
+<nav id="tabs" class="tabbar" hidden aria-label="Navigation"></nav>
+
+<section id="session" hidden data-kind="work">
+  <div class="s-top"><span id="sBlock"></span><span id="sLeft"></span></div>
+  <div class="bar"><i id="sBar"></i></div>
+  <div class="s-main">
+    <div class="s-ava"><canvas id="sAva" data-ava width="64" height="64" aria-hidden="true"></canvas><span class="s-tag" id="sTag"></span></div>
+    <div class="s-time"><svg class="s-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="46"/><circle class="prog" id="sRing" cx="50" cy="50" r="46" pathLength="100"/></svg><div id="sTime">30</div></div>
+    <div id="sName">—</div>
+    <div id="sTip"></div>
+    <div id="sNext"></div>
+    <div id="sMove" class="mv" hidden aria-live="polite"></div>
+    <div class="s-links"><button id="sSkip" hidden></button><a id="sVideo" target="_blank" rel="noopener"></a><a id="sMine" target="_blank" rel="noopener" hidden></a></div>
+  </div>
+  <div class="ctrl">
+    <button id="bPrev"><span aria-hidden="true">⏮</span><small></small></button>
+    <button id="bPause" class="main"><span aria-hidden="true">⏸</span><small></small></button>
+    <button id="bNext"><span aria-hidden="true">⏭</span><small></small></button>
+    <button id="bStop"><span aria-hidden="true">✕</span><small></small></button>
+  </div>
+  <div id="cd" hidden><div class="px" id="cdLbl" style="font-size:.7rem;color:var(--muted)"></div><div id="cdNum">3</div><p class="hint" id="cdHint" style="max-width:22em;text-align:center;padding:0 16px"></p></div>
+</section>
+
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+/* =====================================================================
+   ACIER — premier jet (V1 en cours). Tout reste sur l'appareil.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get("speed")) || 1); // ?speed=20 pour tester vite
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("acier." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("acier." + k, JSON.stringify(v)); } catch (e) {} },
+  wipe() { try { Object.keys(localStorage).filter(k => k.startsWith("acier.")).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const keyDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+
+/* ---------------- textes FR / EN ---------------- */
+const I18N = {
+  fr: {
+    steelName: "{name} d'Acier", tagline: "Chacun peut être d'acier.",
+    ob1: "Comment on t'appelle ?", ob1h: "Ton prénom, ton surnom ou ton blaze. Rien d'autre.", ob1p: "Ton blaze", color: "Ta couleur",
+    tHome: "ACCUEIL", tTroph: "TROPHÉES", tPlay: "SÉANCE", tWorld: "CLASSEMENT", tProfile: "PROFIL", blaze: "TON BLAZE",
+    cTitle: "🏁 CONCOURS DE LA SEMAINE", cLeftD: "{d} j {h} h", cLeftH: "{h} h {m} min", cJoin: "PARTICIPER ›",
+    cGoal: "Objectif : {got}/{goal} jours d'entraînement faits cette semaine. Fin du concours lundi 0 h.",
+    hGo: "▶ MA SÉANCE D'ACIER", hDone: "✅ SÉANCE DU JOUR FAITE !", hDoneH: "Reviens demain pour garder ta série. Tu peux refaire une séance, mais elle ne rapporte pas de points en plus.",
+    pSub: "SÉANCE D'ACIER", pPlan: "LE PROGRAMME", pMoves: "mouvements", pPlanH: "Le programme du jour change chaque jour. Touche ▶ pour voir une vidéo.",
+    blazeH: "Ton prénom, ton surnom, ton blaze… C'est ce qui s'affiche en titre et au classement (si tu le rejoins).",
+    stats: "STATS", kWeek: "pts semaine", kStreak: "série", kBest: "record série", kCount: "séances", mySession: "MA SÉANCE",
+    worldIntro: "Le classement de la semaine, pour tout le monde. Mêmes points pour tous : ce qui compte, c'est de revenir.", wYou: "TOI AU CLASSEMENT",
+    acc_band: "Bandeau", acc_cap: "Casquette", acc_bun: "Chignon", acc_none: "Rien",
+    lazy: "😴 JOUR FLEMME · 5 MIN", lazyName: "Jour flemme", pLazy: "Jour flemme +50",
+    ob2: "Qu'est-ce qui te tente ?", ob2h: "Choisis autant que tu veux. Tu pourras changer plus tard.",
+    ob3: "Combien de temps ?", ob3h: "Même 10 minutes, c'est déjà gagné.", next: "SUIVANT", go: "C'EST PARTI",
+    cat_cardio: "Cardio doux", cat_strength: "Renfo", cat_abs: "Abdos", cat_calm: "Tai Chi & calme", cat_stretch: "Étirements", cat_kettlebell: "Kettlebell",
+    today: "Séance du jour", start: "▶ LANCER", steps: "{n} étapes", week: "CETTE SEMAINE", pts: "PTS",
+    offTip: "Touche aujourd'hui ou un jour à venir pour le passer en repos. Les jours de repos ne cassent jamais ta série.",
+    newR: "＋ NOUVELLE ROUTINE", hs: "HI-SCORES", hsEmpty: "Termine ta première séance pour entrer au tableau.",
+    world: "Classement mondial anonyme : bientôt.", foot: "Gratuit · Open source · Rien ne quitte ton téléphone",
+    warm: "Échauffement", block: "Bloc {n}", cool: "Retour au calme", round: "Tour {n}/{of}",
+    breathe: "Souffle", breatheTip: "Respire. Prépare le prochain mouvement.", water: "Bois un coup", waterTip: "Quelques gorgées, et on repart.",
+    nextIs: "ENSUITE : {name}", end: "FIN !", skip: "PASSER ⏭", video: "▶ VIDÉO", mine: "▶ TA VIDÉO",
+    ready: "EN PLACE", goGo: "GO !", pause: "Pause", resume: "Reprendre", prev: "Préc.", nxt: "Suiv.", stop: "Stop", sure: "Sûr ?",
+    left: "reste {t}", win: "BRAVO !", doneIn: "Séance terminée en {t}", home: "ACCUEIL",
+    pBase: "Séance du jour +100", pStreak: "Série +{n}", pBack: "Come-back +50", pAgain: "Déjà comptée aujourd'hui : 0 pt, mais bravo !",
+    pShort: "Séance trop écourtée pour les points.", weekScore: "SCORE SEMAINE {n}",
+    wTitle: "🌍 CLASSEMENT MONDIAL", wJoin: "REJOINDRE (ANONYME)",
+    wJoinH: "Anonyme : seuls ton blaze, ta couleur et tes points de la semaine sont partagés. Pas d'e-mail, pas de compte, pas de position. Tu peux quitter et tout effacer quand tu veux.",
+    wLoading: "CHARGEMENT…", wErr: "Le classement n'est pas encore branché (voir PARTAGER.md : Supabase gratuit, 10 min). Tes points sont gardés : ils partiront dès que ce sera branché.",
+    wInvite: "📨 INVITER MES POTES", hInviteH: "Envoie ton lien sur WhatsApp : vous serez dans le même classement", wInviteH: "Envoie le lien par WhatsApp, SMS… Tes potes arrivent directement dans ton onglet AMIS.",
+    wInviteMsg: "Rejoins-moi sur Acier : 10 min par jour, un classement entre potes, remis à zéro chaque lundi 🕹️", wCopied: "Lien copié ! Colle-le à tes potes.",
+    wFriendIn: "🤝 Tu es dans la ligue Acier avec ton pote ! Fais une séance pour marquer tes points.", cFirst: "▶ 1RE SÉANCE", wLive: "⚡ EN DIRECT", wNews: "🔥 {n} vient de marquer +{p} pts !",
+    ago: "il y a {n}", now: "à l'instant",
+    wMine: "TON SCORE CETTE SEMAINE", style: "🎨 TON STYLE", styleH: "Choisis ton ambiance, puis ta couleur : toute l'app se met à ta couleur. Tu peux changer quand tu veux.",
+    wWorld: "MONDE", wFriends: "AMIS", wMe: "TOI", wCode: "TON CODE AMI : {c}", wAdd: "Ajouter", wAddP: "CODE AMI",
+    wNoFriends: "Tes potes apparaissent ici dès leur 1re séance. Invite-les avec 📨 ou ajoute leur code.", wBadCode: "Ce code n'est pas valide (8 caractères, ex. 3FA9C21B).",
+    wEmpty: "Personne encore cette semaine. Sois le premier !", wReset: "Remis à zéro chaque lundi", wPlayers: "joueurs",
+    wIn: "Tu apparais au classement. Ton code ami : {c}", wLeave: "QUITTER LE CLASSEMENT", wLeaveH: "Efface tes scores du serveur. Tes données sur le téléphone restent.",
+    bFirst: "Premier pas +50", bSeven: "Série de {n} jours ! +100", bPerfect: "Semaine parfaite +200",
+    badges: "BADGES", newBadge: "NOUVEAU BADGE",
+    bdFirst: "Premier pas", bdTen: "10 séances", bdFifty: "50 séances", bdS7: "7 jours d'affilée", bdS30: "30 jours d'affilée",
+    bdPerfect: "Semaine parfaite", bdLazy: "Flemme assumée", bdBack: "Come-back", bdVerified: "Vérifié",
+    bdC25: "25 séances", bdC100: "100 séances", bdS14: "14 jours d'affilée", bdS100: "100 jours d'affilée", bdPerfect4: "Mois en acier",
+    bdEarly: "Lève-tôt (avant 7h)", bdNight: "Noctambule (après 21h)", bdTwice: "Doublé (2 le même jour)", bdWeekend: "Guerrier du week-end",
+    bdHours: "10 heures au total", bdLazy5: "Roi de la flemme (5)", bdCreator: "Créateur de routine", bdSharer: "Routine partagée",
+    bdWorld: "Au classement", bdPodium: "Podium (top 3)", bdChamp: "N°1 mondial",
+    bonusHelp: "Bonus : 1re séance +50 · tous les 7 jours d'affilée +100 · semaine parfaite (tous tes jours faits) +200 · retour après 7 jours +50 · série jusqu'à +50 par jour.",
+    phoneHint: "📱 Garde ton téléphone en poche ou en main : il vérifie que tu bouges. Rien n'est envoyé.",
+    moving: "📳 EN MOUVEMENT ✓", still: "📳 BOUGE !",
+    vOk: "✅ Séance vérifiée · {p} % en mouvement",
+    vLow: "⚪ Pas de badge cette fois ({p} % en mouvement). Téléphone en poche la prochaine fois !",
+    vNone: "⚪ Pas de capteur de mouvement sur cet appareil.",
+    vDenied: "⚪ Capteurs refusés : pas de badge cette fois.",
+    vWeird: "⚪ Mouvement trop régulier pour un humain : pas de badge.",
+    verify: "Badge ✅ avec les capteurs", verifyH: "Option : le téléphone en poche vérifie que tu bouges et t'offre un badge ✅. Pas de photo, pas de caméra, rien n'est envoyé. Les points restent les mêmes.",
+    settings: "RÉGLAGES", nick: "Pseudo", likes: "Ce qui te tente", minutes: "Durée", days: "Jours d'entraînement",
+    daysH: "Les autres jours sont du repos.", lang: "Langue", sound: "Son", yes: "Oui", no: "Non",
+    routines: "Mes routines", noR: "Pas encore de routine. Crée la tienne depuis une vidéo que tu aimes.", share: "Partager", del: "Suppr.",
+    wipe: "TOUT EFFACER", wipeSure: "SÛR ? RETOUCHE POUR EFFACER",
+    privacy: "Tout est enregistré sur ce téléphone uniquement. Pas de compte, pas de serveur, pas de pub.",
+    rTitle: "NOUVELLE ROUTINE", rName: "Nom de la routine", rNameP: "Ex. Abdos de ma vidéo", rLink: "Lien de la vidéo (optionnel)",
+    rFormat: "Format", rMoves: "Touche les mouvements dans l'ordre", rSearch: "Chercher un mouvement…", rCustom: "Pas dans la liste ? Tape son nom",
+    rAdd: "Ajouter", rOk: "OK", rNeed: "Ajoute au moins 2 mouvements.", close: "Fermer",
+    f_simple: "Simple 30 s", f_tabata: "Tabata 20/10", f_circuit: "3 tours 40/20", f_easy: "Tranquille 30/30",
+    copied: "Lien copié ! Envoie-le à qui tu veux.", copyHint: "Copie ce lien et envoie-le :",
+    impT: "ROUTINE REÇUE", impQ: "Ajouter « {name} » ({n} mouvements) ?", impNo: "Non merci",
+    days7: ["L", "M", "M", "J", "V", "S", "D"]
+  },
+  en: {
+    steelName: "{name} of Steel", tagline: "Everyone can be made of steel.",
+    ob1: "What should we call you?", ob1h: "Your first name, a nickname, whatever you like. Nothing else.", ob1p: "Your name", color: "Your color",
+    tHome: "HOME", tTroph: "TROPHIES", tPlay: "WORKOUT", tWorld: "RANKING", tProfile: "PROFILE", blaze: "YOUR NAME",
+    cTitle: "🏁 THIS WEEK'S CONTEST", cLeftD: "{d}d {h}h", cLeftH: "{h}h {m}min", cJoin: "JOIN ›",
+    cGoal: "Goal: {got}/{goal} training days done this week. Contest ends Monday 0:00.",
+    hGo: "▶ MY STEEL WORKOUT", hDone: "✅ TODAY'S WORKOUT DONE!", hDoneH: "Come back tomorrow to keep your streak. You can do another session, but it won't earn extra points.",
+    pSub: "STEEL WORKOUT", pPlan: "THE PLAN", pMoves: "moves", pPlanH: "Today's plan changes every day. Tap ▶ to watch a video.",
+    blazeH: "First name, nickname, whatever… It's shown as your title and on the leaderboard (if you join).",
+    stats: "STATS", kWeek: "week pts", kStreak: "streak", kBest: "best streak", kCount: "sessions", mySession: "MY SESSION",
+    worldIntro: "This week's leaderboard, for everyone. Same points for all: what counts is coming back.", wYou: "YOU ON THE BOARD",
+    acc_band: "Headband", acc_cap: "Cap", acc_bun: "Bun", acc_none: "None",
+    lazy: "😴 LAZY DAY · 5 MIN", lazyName: "Lazy day", pLazy: "Lazy day +50",
+    ob2: "What do you feel like?", ob2h: "Pick as many as you like. You can change it later.",
+    ob3: "How long?", ob3h: "Even 10 minutes is a win.", next: "NEXT", go: "LET'S GO",
+    cat_cardio: "Easy cardio", cat_strength: "Strength", cat_abs: "Abs", cat_calm: "Tai Chi & calm", cat_stretch: "Stretching", cat_kettlebell: "Kettlebell",
+    today: "Today's session", start: "▶ START", steps: "{n} steps", week: "THIS WEEK", pts: "PTS",
+    offTip: "Tap today or an upcoming day to make it a rest day. Rest days never break your streak.",
+    newR: "＋ NEW ROUTINE", hs: "HI-SCORES", hsEmpty: "Finish your first session to get on the board.",
+    world: "Anonymous world leaderboard: coming soon.", foot: "Free · Open source · Nothing leaves your phone",
+    warm: "Warm-up", block: "Block {n}", cool: "Cool-down", round: "Round {n}/{of}",
+    breathe: "Breathe", breatheTip: "Breathe. Get ready for the next move.", water: "Drink some water", waterTip: "A few sips, then back to it.",
+    nextIs: "NEXT: {name}", end: "FINISH!", skip: "SKIP ⏭", video: "▶ VIDEO", mine: "▶ YOUR VIDEO",
+    ready: "GET READY", goGo: "GO!", pause: "Pause", resume: "Resume", prev: "Prev", nxt: "Next", stop: "Stop", sure: "Sure?",
+    left: "{t} left", win: "WELL DONE!", doneIn: "Session done in {t}", home: "HOME",
+    pBase: "Today's session +100", pStreak: "Streak +{n}", pBack: "Come-back +50", pAgain: "Already counted today: 0 pts, but well done!",
+    pShort: "Session cut too short for points.", weekScore: "WEEK SCORE {n}",
+    wTitle: "🌍 WORLD LEADERBOARD", wJoin: "JOIN (ANONYMOUS)",
+    wJoinH: "Anonymous: only your name, color and week points are shared. No email, no account, no location. Leave and erase everything anytime.",
+    wLoading: "LOADING…", wErr: "The leaderboard isn't connected yet (see PARTAGER.md: free Supabase, 10 min). Your points are kept and will be sent as soon as it's connected.",
+    wInvite: "📨 INVITE MY FRIENDS", hInviteH: "Send your link on WhatsApp: you will share the same leaderboard", wInviteH: "Send the link by WhatsApp, text… Your friends land straight in your FRIENDS tab.",
+    wInviteMsg: "Join me on Acier: 10 min a day, a leaderboard between friends, reset every Monday 🕹️", wCopied: "Link copied! Paste it to your friends.",
+    wFriendIn: "🤝 You joined the Acier league with your friend! Do a session to score.", cFirst: "▶ 1ST SESSION", wLive: "⚡ LIVE", wNews: "🔥 {n} just scored +{p} pts!",
+    ago: "{n} ago", now: "just now",
+    wMine: "YOUR SCORE THIS WEEK", style: "🎨 YOUR STYLE", styleH: "Pick a vibe, then your color: the whole app takes your color. Switch anytime.",
+    wWorld: "WORLD", wFriends: "FRIENDS", wMe: "YOU", wCode: "YOUR FRIEND CODE: {c}", wAdd: "Add", wAddP: "FRIEND CODE",
+    wNoFriends: "Your friends show up here after their 1st session. Invite them with 📨 or add their code.", wBadCode: "Invalid code (8 characters, e.g. 3FA9C21B).",
+    wEmpty: "Nobody yet this week. Be the first!", wReset: "Resets every Monday", wPlayers: "players",
+    wIn: "You're on the leaderboard. Your friend code: {c}", wLeave: "LEAVE THE LEADERBOARD", wLeaveH: "Erases your scores from the server. Your phone data stays.",
+    bFirst: "First step +50", bSeven: "{n}-day streak! +100", bPerfect: "Perfect week +200",
+    badges: "BADGES", newBadge: "NEW BADGE",
+    bdFirst: "First step", bdTen: "10 sessions", bdFifty: "50 sessions", bdS7: "7-day streak", bdS30: "30-day streak",
+    bdPerfect: "Perfect week", bdLazy: "Proudly lazy", bdBack: "Come-back", bdVerified: "Verified",
+    bdC25: "25 sessions", bdC100: "100 sessions", bdS14: "14-day streak", bdS100: "100-day streak", bdPerfect4: "Month of steel",
+    bdEarly: "Early bird (before 7am)", bdNight: "Night owl (after 9pm)", bdTwice: "Double (2 in a day)", bdWeekend: "Weekend warrior",
+    bdHours: "10 hours total", bdLazy5: "Lazy king (5)", bdCreator: "Routine maker", bdSharer: "Routine shared",
+    bdWorld: "On the board", bdPodium: "Podium (top 3)", bdChamp: "World #1",
+    bonusHelp: "Bonuses: 1st session +50 · every 7 days in a row +100 · perfect week (all your days done) +200 · back after 7 days +50 · streak up to +50 a day.",
+    phoneHint: "📱 Keep your phone in your pocket or hand: it checks that you move. Nothing is sent.",
+    moving: "📳 MOVING ✓", still: "📳 MOVE!",
+    vOk: "✅ Verified session · {p}% moving",
+    vLow: "⚪ No badge this time ({p}% moving). Phone in your pocket next time!",
+    vNone: "⚪ No motion sensor on this device.",
+    vDenied: "⚪ Sensors denied: no badge this time.",
+    vWeird: "⚪ Movement too regular to be human: no badge.",
+    verify: "✅ badge with sensors", verifyH: "Optional: your phone in your pocket checks that you move and gives you a ✅ badge. No photo, no camera, nothing is sent. Points stay the same.",
+    settings: "SETTINGS", nick: "Nickname", likes: "What you like", minutes: "Duration", days: "Training days",
+    daysH: "Other days are rest days.", lang: "Language", sound: "Sound", yes: "On", no: "Off",
+    routines: "My routines", noR: "No routine yet. Make one from a video you like.", share: "Share", del: "Delete",
+    wipe: "ERASE EVERYTHING", wipeSure: "SURE? TAP AGAIN TO ERASE",
+    privacy: "Everything is stored on this phone only. No account, no server, no ads.",
+    rTitle: "NEW ROUTINE", rName: "Routine name", rNameP: "E.g. Abs from my video", rLink: "Video link (optional)",
+    rFormat: "Format", rMoves: "Tap the moves in order", rSearch: "Search a move…", rCustom: "Not listed? Type its name",
+    rAdd: "Add", rOk: "OK", rNeed: "Add at least 2 moves.", close: "Close",
+    f_simple: "Simple 30 s", f_tabata: "Tabata 20/10", f_circuit: "3 rounds 40/20", f_easy: "Easy 30/30",
+    copied: "Link copied! Send it to anyone.", copyHint: "Copy this link and send it:",
+    impT: "ROUTINE RECEIVED", impQ: "Add \"{name}\" ({n} moves)?", impNo: "No thanks",
+    days7: ["M", "T", "W", "T", "F", "S", "S"]
+  }
+};
+
+/* ---------------- état (tout en local) ---------------- */
+let profile = LS.get("profile", null);
+let settings = Object.assign({ sound: true, days: [1, 2, 3, 4, 5] }, LS.get("settings", {}));
+let routines = LS.get("routines", []);
+let history = LS.get("history", []);      // [{ date, day, dur, pts, valid }]
+let offDays = LS.get("offdays", {});
+let selected = LS.get("selected", "auto");
+let lang = (profile && profile.lang) || ((navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
+const THEMES = [["classic", "✨ Classique"], ["arcade", "🕹️ Arcade"], ["neon", "🌆 Néon"], ["gameboy", "🎮 Game Boy"]];
+// Toute l'ambiance prend la couleur choisie pour l'avatar : fond, panneaux, bordures, boutons, lueurs.
+function hexHsl(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [Math.round((h * 60 + 360) % 360), d ? d / (1 - Math.abs(2 * l - 1)) : 0, l];
+}
+const TINTED = ["--bg", "--panel", "--line", "--muted", "--accent", "--hot", "--ink", "--glow", "--glow2", "--glow-hot", "--bg-glow"];
+function applyTheme(colorOverride) {
+  const root = document.documentElement, th = settings.theme || "classic", st = root.style;
+  root.dataset.theme = th;
+  TINTED.forEach(v => st.removeProperty(v));
+  const c = colorOverride || (profile && profile.color);
+  if (c && th === "classic") st.setProperty("--accent", c);       // Classique : fond Moniotte fixe, juste ta couleur en accent
+  else if (c && /^#[0-9a-f]{6}$/i.test(c) && th !== "gameboy") {        // Game Boy garde son vert d'origine
+    const [h] = hexHsl(c), neon = th === "neon", hot = (h + 150) % 360;
+    const set = (k, v) => st.setProperty(k, v);
+    set("--accent", c);
+    set("--bg", `hsl(${h} ${neon ? 65 : 38}% ${neon ? 7 : 6}%)`);
+    set("--panel", `hsl(${h} ${neon ? 55 : 32}% ${neon ? 13 : 11}%)`);
+    set("--line", `hsl(${h} ${neon ? 55 : 34}% ${neon ? 30 : 23}%)`);
+    set("--muted", `hsl(${h} 30% 74%)`);
+    set("--hot", `hsl(${hot} 95% 62%)`);
+    set("--ink", `hsl(${h} 85% 8%)`);
+    set("--glow", `hsl(${h} 100% 60% / .22)`); set("--glow2", `hsl(${h} 100% 60% / .55)`);
+    set("--glow-hot", `hsl(${hot} 100% 60% / .35)`); set("--bg-glow", `hsl(${h} 70% 20%)`);
+  }
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue("--bg").trim() || "#0d0b1a";
+}
+applyTheme();
+const save = () => { LS.set("profile", profile); LS.set("settings", settings); LS.set("routines", routines); LS.set("history", history); LS.set("offdays", offDays); LS.set("selected", selected); };
+const t = (k, v = {}) => String((I18N[lang][k] ?? I18N.fr[k] ?? k)).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+document.documentElement.lang = lang;
+
+/* ---------------- bibliothèque d'exercices ----------------
+   [id, animation, catégories, nom FR, nom EN, conseil FR, conseil EN]  — pour en ajouter, copie une ligne. */
+const EX = [
+  ["bounce", "lymphHop", ["warmup"], "Petits rebonds", "Gentle bounces", "Sur la pointe des pieds, tout le corps relâché.", "On your toes, whole body loose."],
+  ["wave", "bodyWave", ["warmup", "calm"], "Ondulation", "Body wave", "Ondule de la poitrine aux genoux, tout en douceur.", "Roll from chest to knees, smooth and slow."],
+  ["twist", "trunkTwist", ["warmup"], "Rotation du buste", "Trunk twist", "Pieds fixes, le buste tourne, les bras s'enroulent.", "Feet still, turn your torso, arms wrap around."],
+  ["armsupdown", "armsOpp", ["warmup"], "Bras haut / bas", "Arms up / down", "Un bras monte, l'autre descend, sans forcer.", "One arm up, one down, no strain."],
+  ["armswing", "swing", ["warmup"], "Balancer les bras", "Arm swings", "Laisse les bras se balancer, bassin stable.", "Let your arms swing, hips stable."],
+  ["march", "walkRelax", ["warmup", "calm"], "Marche sur place", "March in place", "Marche tranquille, bras détendus.", "Easy march, relaxed arms."],
+  ["hop", "hop", ["cardio"], "Sautiller sur place", "Hop in place", "Sur l'avant des pieds, genoux souples.", "On the balls of your feet, soft knees."],
+  ["jack", "jack", ["cardio"], "Jumping jack", "Jumping jack", "Atterris en douceur, garde un rythme régulier.", "Land softly, keep a steady rhythm."],
+  ["knees", "knees", ["cardio"], "Montées de genoux", "High knees", "Genoux vers les hanches, buste droit. Doucement si besoin.", "Knees toward hips, chest up. Go slow if needed."],
+  ["climber", "climber", ["cardio", "abs"], "Mountain climber lent", "Slow mountain climber", "Mains sous les épaules, un genou après l'autre.", "Hands under shoulders, one knee at a time."],
+  ["jump", "jumpHigh", ["cardio"], "Saut vers le haut", "Jump up", "Fléchis, saute, atterris souple. Sans saut : monte sur la pointe des pieds.", "Bend, jump, land softly. No-jump option: rise onto your toes."],
+  ["burpee", "burpee", ["cardio"], "Burpee tranquille", "Easy burpee", "Mains au sol, recule les pieds, reviens. Le saut est optionnel.", "Hands down, step back, come back. The jump is optional."],
+  ["squat", "squat", ["strength"], "Squat", "Squat", "Dos droit, fesses en arrière, genoux dans l'axe des pieds.", "Back straight, hips back, knees over toes."],
+  ["lunge", "lunge", ["strength"], "Fentes", "Lunges", "Grand pas, genou avant au-dessus de la cheville.", "Big step, front knee above the ankle."],
+  ["pushup", "pushup", ["strength"], "Pompes (genoux au sol OK)", "Push-ups (knees down is fine)", "Corps gainé, descends lentement. Genoux au sol, c'est très bien.", "Body tight, lower slowly. Knees down is totally fine."],
+  ["wallsit", "wallSit", ["strength"], "Chaise contre le mur", "Wall sit", "Dos au mur, genoux au-dessus des chevilles. Remonte si ça brûle trop.", "Back on the wall, knees over ankles. Go higher if it burns too much."],
+  ["circles", "circSide", ["strength"], "Petits cercles de bras", "Arm circles", "Bras tendus à hauteur d'épaules, petits cercles.", "Arms straight at shoulder height, small circles."],
+  ["upcircles", "circUp", ["strength"], "Cercles bras en l'air", "Overhead circles", "Bras au-dessus de la tête, sans cambrer.", "Arms overhead, don't arch your back."],
+  ["bicycle", "bicycle", ["abs"], "Bicyclette", "Bicycle crunch", "Coude vers le genou opposé, bas du dos au sol.", "Elbow to opposite knee, lower back down."],
+  ["plank", "plank", ["abs"], "Gainage", "Plank", "Corps aligné, serre ventre et fessiers. Genoux au sol OK.", "Body in line, squeeze belly and glutes. Knees down is fine."],
+  ["sideR", "sideR", ["abs"], "Gainage côté droit", "Side plank right", "Appui sous l'épaule, bassin haut.", "Support under the shoulder, hips up."],
+  ["sideL", "sideL", ["abs"], "Gainage côté gauche", "Side plank left", "Appui sous l'épaule, bassin haut.", "Support under the shoulder, hips up."],
+  ["heels", "heels", ["abs"], "Toucher les talons", "Heel touches", "Épaules décollées, un talon puis l'autre.", "Shoulders up, one heel then the other."],
+  ["legs", "legRaise", ["abs"], "Jambes levées", "Leg raises", "Bas du dos collé au sol, redescends doucement.", "Lower back glued down, lower slowly."],
+  ["seatedtwist", "twist", ["abs"], "Rotation assise", "Seated twist", "Buste incliné, dos droit, tourne depuis la taille.", "Lean back, straight back, turn from the waist."],
+  ["taiopen", "taiOpen", ["calm"], "Ouverture Tai Chi", "Tai Chi opening", "Les bras montent en inspirant, les genoux fléchissent en expirant.", "Arms rise as you breathe in, knees bend as you breathe out."],
+  ["clouds", "clouds", ["calm"], "Mains comme nuages", "Cloud hands", "Le poids passe d'une jambe à l'autre, mains légères.", "Shift your weight side to side, light hands."],
+  ["crane", "crane", ["calm"], "Grue blanche", "White crane", "Une main en haut, l'autre en bas, poids sur la jambe arrière.", "One hand up, one down, weight on the back leg."],
+  ["mane", "mane", ["calm"], "Crinière du cheval", "Parting the mane", "Petit pas, une main monte, l'autre descend, tout en douceur.", "Small step, one hand rises, one lowers, gently."],
+  ["breath", "breathe", ["calm", "stretch"], "Respiration lente", "Slow breathing", "Inspire 4 s en levant les bras, expire 6 s.", "Breathe in 4 s raising your arms, out 6 s."],
+  ["sidebend", "sideBend", ["stretch"], "Étirement sur le côté", "Side stretch", "Un bras au-dessus de la tête, penche doucement.", "One arm overhead, lean gently."],
+  ["fold", "forwardFold", ["stretch"], "Pencher vers l'avant", "Forward fold", "Genoux souples, laisse pendre le haut du corps.", "Soft knees, let your upper body hang."],
+  ["kbhalo", "kbHalo", ["kettlebell"], "Halo kettlebell", "Kettlebell halo", "Tourne la kettlebell autour de la tête, ventre serré.", "Circle the bell around your head, belly tight."],
+  ["kbswing", "kbSwing", ["kettlebell"], "Swing kettlebell", "Kettlebell swing", "La force vient des hanches, dos plat, bras détendus.", "Power from the hips, flat back, relaxed arms."],
+  ["kbgoblet", "kbGoblet", ["kettlebell"], "Goblet squat", "Goblet squat", "Kettlebell contre la poitrine, descends dos droit.", "Bell against your chest, sit down with a straight back."],
+  ["kbrowL", "kbRowL", ["kettlebell"], "Rowing bras gauche", "Row left arm", "Dos plat, tire le coude vers la hanche.", "Flat back, pull the elbow to the hip."],
+  ["kbrowR", "kbRowR", ["kettlebell"], "Rowing bras droit", "Row right arm", "Dos plat, tire le coude vers la hanche.", "Flat back, pull the elbow to the hip."],
+  ["kbpressL", "kbPressL", ["kettlebell"], "Développé bras gauche", "Press left arm", "Ventre serré, pousse au-dessus de l'épaule.", "Belly tight, press over the shoulder."],
+  ["kbpressR", "kbPressR", ["kettlebell"], "Développé bras droit", "Press right arm", "Ventre serré, pousse au-dessus de l'épaule.", "Belly tight, press over the shoulder."]
+].map(([id, demo, tags, fr, en, tipFr, tipEn]) => ({ id, demo, tags, fr, en, tipFr, tipEn }));
+const EXI = Object.fromEntries(EX.map(e => [e.id, e]));
+const PAIRS = { sideR: "sideL", kbrowL: "kbrowR", kbpressL: "kbpressR" };   // on enchaîne toujours les deux côtés
+const SECOND = new Set(Object.values(PAIRS));
+const CATS = ["cardio", "strength", "abs", "calm", "stretch", "kettlebell"];
+const moveName = m => m.startsWith("c:") ? m.slice(2) : (EXI[m] ? EXI[m][lang] : m);
+const moveTip = m => EXI[m] ? EXI[m][lang === "fr" ? "tipFr" : "tipEn"] : "";
+const moveDemo = m => EXI[m] ? EXI[m].demo : "hop";
+const videoUrl = m => "https://www.youtube.com/results?search_query=" + encodeURIComponent(moveName(m) + (lang === "fr" ? " exercice" : " exercise"));
+
+/* ---------------- animations du petit avatar ----------------
+   Angles : 0 = vers le bas, 90 = vers la droite, 180 = vers le haut. t = buste (0 debout). l = membre du fond en vue de profil. */
+const P = o => Object.assign({ t: 0, lu: -10, lf: -6, ru: 10, rf: 6, lt: -6, ls: -6, rt: 6, rs: 6, lift: 0, x: 0 }, o);
+const ST = { lt: 0, ls: 0, rt: 2, rs: 2 };
+const PLANK = P({ t: 76, lu: 0, lf: 0, ru: 3, rf: 3, lt: -76, ls: -76, rt: -75, rs: -75 });
+const D = {
+  hop: { p: .55, k: [P({ lt: -8, ls: -2, rt: 8, rs: 2, lu: -18, lf: 10, ru: 18, rf: -10 }), P({ lift: 10, lu: -14, lf: 20, ru: 14, rf: -20 })] },
+  lymphHop: { p: .4, k: [P({ lu: -8, lf: -4, ru: 8, rf: 4 }), P({ lift: 4, lu: -13, lf: -12, ru: 13, rf: 12 })] },
+  bodyWave: { side: 1, p: 2.4, k: [P({ ...ST, t: -8, lu: -10, lf: -5, ru: -8, rf: -3 }), P({ t: 14, x: -3, lt: 26, ls: -20, rt: 28, rs: -18, lu: 20, lf: 32, ru: 22, rf: 34 }), P({ t: -3, lt: 10, ls: -5, rt: 12, rs: -3, lu: 4, lf: 10, ru: 6, rf: 12 })] },
+  trunkTwist: { p: 1.4, k: [P({ t: -3, lu: -95, lf: -60, ru: -40, rf: -100 }), P({ t: 3, lu: 40, lf: 100, ru: 95, rf: 60 })] },
+  armsOpp: { p: 1.5, k: [P({ lu: -178, lf: -178, ru: 8, rf: 8 }), P({ lu: -8, lf: -8, ru: 178, rf: 178 })] },
+  swing: { p: 1.8, k: [P({ lu: -80, lf: -100, ru: -50, rf: -85 }), P({ lu: 50, lf: 85, ru: 80, rf: 100 })] },
+  walkRelax: { side: 1, p: 1.3, k: [P({ lt: 20, ls: 5, rt: -20, rs: -30, lu: 25, lf: 40, ru: -25, rf: -12 }), P({ lt: -20, ls: -30, rt: 20, rs: 5, lu: -25, lf: -12, ru: 25, rf: 40 })] },
+  jack: { p: .9, k: [P({ lt: -4, ls: -4, rt: 4, rs: 4, lu: -8, lf: -6, ru: 8, rf: 6 }), P({ lift: 6, lt: -26, ls: -26, rt: 26, rs: 26, lu: -155, lf: -165, ru: 155, rf: 165 })] },
+  knees: { side: 1, p: .6, k: [P({ lift: 4, rt: 95, rs: 5, lt: -5, ls: -10, ru: -40, rf: 20, lu: 50, lf: 140 }), P({ lift: 4, lt: 95, ls: 5, rt: -5, rs: -10, lu: -40, lf: 20, ru: 50, rf: 140 })] },
+  climber: { side: 1, p: 2.2, k: [P({ t: 72, lu: 0, lf: 0, ru: 4, rf: 4, rt: 25, rs: -70, lt: -74, ls: -74 }), P({ t: 72, lu: 0, lf: 0, ru: 4, rf: 4, lt: 25, ls: -70, rt: -74, rs: -74 })] },
+  jumpHigh: { p: 1.6, k: [P({ lt: -40, ls: 15, rt: 40, rs: -15, lu: -35, lf: -30, ru: 35, rf: 30 }), P({ lift: 38, lt: -6, ls: -4, rt: 6, rs: 4, lu: -165, lf: -170, ru: 165, rf: 170 }), P({ lt: -40, ls: 15, rt: 40, rs: -15, lu: -35, lf: -30, ru: 35, rf: 30 })] },
+  burpee: { side: 1, p: 3.6, k: [P({ ...ST, lu: -5, lf: 0, ru: 5, rf: 5 }), P({ t: 50, lt: 100, ls: -40, rt: 102, rs: -38, lu: 10, lf: 10, ru: 14, rf: 14 }), PLANK, P({ t: 50, lt: 100, ls: -40, rt: 102, rs: -38, lu: 10, lf: 10, ru: 14, rf: 14 }), P({ ...ST, lift: 30, lu: 170, lf: 175, ru: 175, rf: 178 })] },
+  squat: { side: 1, p: 2.4, k: [P({ ...ST, lu: 90, lf: 90, ru: 90, rf: 90 }), P({ t: 35, x: -6, lu: 85, lf: 90, ru: 85, rf: 90, lt: 80, ls: -15, rt: 82, rs: -13 })] },
+  lunge: { side: 1, p: 3.6, k: [P({ ...ST, lu: -5, lf: 0, ru: 5, rf: 10 }), P({ rt: 80, rs: 0, lt: -35, ls: -95, lu: -5, lf: 0, ru: 5, rf: 10 }), P({ ...ST, lu: -5, lf: 0, ru: 5, rf: 10 }), P({ lt: 80, ls: 0, rt: -35, rs: -95, lu: -5, lf: 0, ru: 5, rf: 10 })] },
+  pushup: { side: 1, p: 2, k: [PLANK, P({ t: 88, lu: -135, lf: 35, ru: -132, rf: 38, lt: -88, ls: -88, rt: -87, rs: -87 })] },
+  wallSit: { side: 1, prop: "wall", p: 4, k: [P({ lt: 88, ls: 0, rt: 90, rs: 0, lu: 55, lf: 115, ru: 60, rf: 120 }), P({ t: -2, lt: 88, ls: 0, rt: 90, rs: 0, lu: 52, lf: 112, ru: 57, rf: 117 })] },
+  circSide: { p: .7, k: [[-85, -80], [-92, -100], [-99, -96], [-92, -78]].map(([u, f]) => P({ lu: u, lf: f, ru: -u, rf: -f })) },
+  circUp: { p: .7, k: [[-160, -155], [-168, -178], [-176, -172], [-168, -152]].map(([u, f]) => P({ lu: u, lf: f, ru: -u, rf: -f })) },
+  bicycle: { side: 1, p: 1.8, k: [P({ t: -72, lu: -120, lf: -10, ru: -115, rf: -5, rt: 150, rs: 80, lt: 100, ls: 100 }), P({ t: -68, lu: -120, lf: -10, ru: -115, rf: -5, lt: 150, ls: 80, rt: 100, rs: 100 })] },
+  plank: { side: 1, p: 3, k: [PLANK, P({ t: 74, lu: 0, lf: 0, ru: 3, rf: 3, lt: -74, ls: -74, rt: -73, rs: -73 })] },
+  sideR: { side: 1, p: 4, k: [P({ t: 65, ru: 0, rf: 0, lu: 180, lf: 180, lt: -65, ls: -65, rt: -66, rs: -66 }), P({ t: 61, ru: 0, rf: 0, lu: 175, lf: 178, lt: -61, ls: -61, rt: -62, rs: -62 })] },
+  heels: { side: 1, p: 1.2, k: [P({ t: -76, lt: 138, ls: 15, rt: 140, rs: 17, lu: 95, lf: 95, ru: 80, rf: 80 }), P({ t: -80, lt: 138, ls: 15, rt: 140, rs: 17, lu: 80, lf: 80, ru: 95, rf: 95 })] },
+  legRaise: { side: 1, p: 2.6, k: [P({ t: -90, lu: 88, lf: 88, ru: 90, rf: 90, lt: 97, ls: 97, rt: 98, rs: 98 }), P({ t: -90, lu: 88, lf: 88, ru: 90, rf: 90, lt: 176, ls: 176, rt: 178, rs: 178 })] },
+  twist: { side: 1, p: 1.3, k: [P({ t: -40, lt: 115, ls: 75, rt: 117, rs: 77, lu: 60, lf: 110, ru: 62, rf: 112 }), P({ t: -36, lt: 115, ls: 75, rt: 117, rs: 77, lu: 115, lf: 150, ru: 117, rf: 152 })] },
+  breathe: { p: 8, k: [P({}), P({ lu: -170, lf: -175, ru: 170, rf: 175 })] },
+  taiOpen: { side: 1, p: 7, k: [P({ lu: 2, lf: 6, ru: 4, rf: 8, lt: 4, ls: -4, rt: 6, rs: -2 }), P({ lu: 85, lf: 95, ru: 88, rf: 98, lt: 4, ls: -4, rt: 6, rs: -2 }), P({ lu: 40, lf: 80, ru: 42, rf: 82, lt: 30, ls: -25, rt: 32, rs: -23 })] },
+  clouds: { p: 7, k: [P({ x: -8, lu: -110, lf: -160, ru: -15, rf: -50, lt: -20, ls: -12, rt: 20, rs: 12 }), P({ x: 8, lu: 15, lf: 50, ru: 110, rf: 160, lt: -20, ls: -12, rt: 20, rs: 12 })] },
+  crane: { p: 7, k: [P({ ru: 150, rf: 175, lu: -30, lf: -15, lt: -4, ls: -4, rt: 12, rs: -4 }), P({ t: 2, ru: 140, rf: 165, lu: -25, lf: -10, lt: -4, ls: -4, rt: 12, rs: -4 })] },
+  mane: { side: 1, p: 7, k: [P({ ru: 115, rf: 120, lu: -35, lf: -25, rt: 28, rs: 0, lt: -24, ls: -20 }), P({ lu: 115, lf: 120, ru: -35, rf: -25, rt: 28, rs: 0, lt: -24, ls: -20 })] },
+  sideBend: { p: 5, k: [P({ t: 16, lu: -200, lf: -220, ru: 10, rf: 10 }), P({ t: -16, lu: -10, lf: -10, ru: 200, rf: 220 })] },
+  forwardFold: { side: 1, p: 6, k: [P({ ...ST, lu: 170, lf: 175, ru: 172, rf: 178 }), P({ t: 105, x: -8, lt: 4, ls: -2, rt: 6, rs: 0, lu: 5, lf: 0, ru: 8, rf: 2 })] },
+  drink: { prop: "glass", p: 3, k: [P({ ru: 25, rf: -168 }), P({ t: -3, ru: 32, rf: -148 })] },
+  kbHalo: { kb: "both", p: 2.4, k: [P({ t: -4, lu: -150, lf: 40, ru: 130, rf: -80 }), P({ t: 4, lu: -130, lf: 80, ru: 150, rf: -40 })] },
+  kbSwing: { side: 1, kb: "r", p: 1.6, k: [P({ t: 62, x: -8, lt: 22, ls: -12, rt: 24, rs: -10, lu: -25, lf: -35, ru: -22, rf: -32 }), P({ t: -4, ...ST, lu: 88, lf: 90, ru: 90, rf: 92 })] },
+  kbGoblet: { side: 1, kb: "r", p: 2.6, k: [P({ ...ST, lu: 20, lf: 160, ru: 22, rf: 165 }), P({ t: 28, x: -6, lt: 82, ls: -14, rt: 84, rs: -12, lu: 45, lf: 170, ru: 47, rf: 172 })] },
+  kbRowR: { side: 1, kb: "r", p: 2, k: [P({ t: 55, rt: 30, rs: -5, lt: -12, ls: -12, lu: 35, lf: 50, ru: 0, rf: 0 }), P({ t: 55, rt: 30, rs: -5, lt: -12, ls: -12, lu: 35, lf: 50, ru: -140, rf: 5 })] },
+  kbPressR: { kb: "r", p: 2.2, k: [P({ ru: 28, rf: 172, lu: -35, lf: -25 }), P({ ru: 178, rf: 180, lu: -35, lf: -25 })] }
+};
+D.sideL = { ...D.sideR, flip: 1 }; D.kbRowL = { ...D.kbRowR, flip: 1 }; D.kbPressL = { ...D.kbPressR, flip: 1 };
+
+const R2D = Math.PI / 180, dir = a => [Math.sin(a * R2D), Math.cos(a * R2D)];
+const L = { T: 46, UA: 26, FA: 24, TH: 31, SH: 31, HR: 11 };
+function fk(p) {
+  const up = [Math.sin(p.t * R2D), -Math.cos(p.t * R2D)];
+  const sh = [up[0] * (L.T - 4), up[1] * (L.T - 4)];
+  const limb = (o, a1, a2, l1, l2) => { const u = dir(a1), v = dir(a2), m = [o[0] + u[0] * l1, o[1] + u[1] * l1]; return [o, m, [m[0] + v[0] * l2, m[1] + v[1] * l2]]; };
+  return { hip: [0, 0], neck: [up[0] * L.T, up[1] * L.T], head: [up[0] * (L.T + L.HR + 2), up[1] * (L.T + L.HR + 2)],
+    la: limb(sh, p.lu, p.lf, L.UA, L.FA), ra: limb(sh, p.ru, p.rf, L.UA, L.FA), ll: limb([0, 0], p.lt, p.ls, L.TH, L.SH), rl: limb([0, 0], p.rt, p.rs, L.TH, L.SH) };
+}
+function poseAt(demo, time) {
+  const n = demo.k.length, ph = ((time / demo.p) % 1 + 1) % 1 * n, i = Math.floor(ph), f0 = ph - i, f = f0 * f0 * (3 - 2 * f0);
+  const a = demo.k[i], b = demo.k[(i + 1) % n], o = {};
+  for (const k in a) o[k] = a[k] + (b[k] - a[k]) * f;
+  return o;
+}
+const COLORS = ["#ffcc00", "#2bd96b", "#3ab8ff", "#ff3d6e", "#a66bff", "#ff8a3d"];
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${c(n >> 16)},${c(n >> 8 & 255)},${c(n & 255)})`; };
+// dessin en basse résolution (64×64) puis agrandi sans lissage = vrais pixels
+const PX = 64, off = document.createElement("canvas"); off.width = off.height = PX;
+const octx = off.getContext("2d", { willReadFrequently: true });
+const ACCS = ["band", "cap", "bun", "none"];
+// ✨ Classique : bonhomme lisse façon Moniotte (traits ronds, tête ronde, ombre au sol), pas de pixels
+function drawSmooth(canvas, demo, p, j, color, acc, fl) {
+  const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  if (!W || !H) return;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  const x = canvas.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const pts = [j.hip, j.neck, j.la[1], j.la[2], j.ra[1], j.ra[2], j.ll[1], j.ll[2], j.rl[1], j.rl[2], [j.head[0], j.head[1] + L.HR * .6]];
+  const maxY = Math.max(...pts.map(q => q[1])), small = H < 60;
+  const groundY = H - Math.max(small ? 3 : 8, H * .06), s = Math.max(.05, Math.min((groundY - (small ? 2 : 12)) / 170, W / 190)), cx = W / 2;
+  const X = q => cx + (q[0] + p.x) * s * fl, Y = q => groundY + (q[1] - maxY - p.lift) * s;
+  const white = color === "#fff";
+  if (!small) {
+    x.strokeStyle = white ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.12)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(W * .12, groundY + 2); x.lineTo(W * .88, groundY + 2); x.stroke();
+    x.fillStyle = "rgba(0,0,0,.25)"; x.beginPath(); x.ellipse(X(j.hip), groundY + 3, 34 * s * Math.max(.4, 1 - p.lift / 60), 4 * s, 0, 0, 7); x.fill();
+  }
+  if (demo.prop === "wall") { x.fillStyle = "rgba(255,255,255,.22)"; x.fillRect(X([-(L.T * .1) - 14, 0]) - 6 * s, groundY - 150 * s, 6 * s, 150 * s + 2); }
+  x.lineCap = "round"; x.lineJoin = "round";
+  const seg = (lm, alpha) => { x.globalAlpha = alpha; x.strokeStyle = color; x.lineWidth = 9 * s; x.beginPath();
+    x.moveTo(X(lm[0]), Y(lm[0])); x.lineTo(X(lm[1]), Y(lm[1])); x.lineTo(X(lm[2]), Y(lm[2])); x.stroke(); };
+  const far = demo.side ? .5 : 1;
+  seg(j.la, far); seg(j.ll, far);
+  x.globalAlpha = 1; x.strokeStyle = color; x.lineWidth = 11 * s; x.beginPath(); x.moveTo(X(j.hip), Y(j.hip)); x.lineTo(X(j.neck), Y(j.neck)); x.stroke();
+  const hx = X(j.head), hy = Y(j.head), r = L.HR * s;
+  x.fillStyle = color; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill();
+  seg(j.rl, 1); seg(j.ra, 1); x.globalAlpha = 1;
+  // accessoire : à ta couleur sur le bonhomme blanc (séance), blanc sinon
+  x.fillStyle = white ? ((profile && profile.color) || COLORS[0]) : "#fff";
+  if (acc === "band") { x.beginPath(); x.roundRect(hx - r * 1.02, hy - r * .45, r * 2.04, r * .42, r * .2); x.fill(); }
+  if (acc === "cap") { x.beginPath(); x.arc(hx, hy - r * .1, r * 1.02, Math.PI, 0); x.fill(); x.beginPath(); x.roundRect(fl > 0 ? hx : hx - r * 1.7, hy - r * .3, r * 1.7, r * .32, r * .15); x.fill(); }
+  if (acc === "bun") { x.beginPath(); x.arc(hx, hy - r * 1.15, r * .45, 0, 7); x.fill(); }
+  if (demo.kb) { const a = j.ra[2], b = j.la[2], h = demo.kb === "both" ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a;
+    x.lineWidth = 2.5 * s; x.strokeStyle = color; x.fillStyle = "#1f2430";
+    x.beginPath(); x.arc(X(h), Y(h) + 2 * s, 5 * s, Math.PI, 0); x.stroke(); x.beginPath(); x.arc(X(h), Y(h) + 11 * s, 9 * s, 0, 7); x.fill(); x.stroke(); }
+  if (demo.prop === "glass") { const h = j.ra[2]; x.fillStyle = "#7cc8ff"; x.fillRect(X(h) - 3 * s, Y(h) - 10 * s, 7 * s, 12 * s); }
+}
+function drawAvatar(canvas, demoKey, time, color, acc = "band") {
+  const demo = D[demoKey] || D.hop, p = poseAt(demo, time), j = fk(p), s = .27, fl = demo.flip ? -1 : 1;
+  if ((settings.theme || "classic") === "classic") return drawSmooth(canvas, demo, p, j, canvas.id === "sAva" ? "#fff" : color, acc, fl);
+  const pts = [j.hip, j.neck, j.la[1], j.la[2], j.ra[1], j.ra[2], j.ll[1], j.ll[2], j.rl[1], j.rl[2], [j.head[0], j.head[1] + 6]];
+  const maxY = Math.max(...pts.map(q => q[1])), gy = PX - 4, cx = PX / 2;
+  const X = q => cx + (q[0] + p.x) * s * fl, Y = q => gy + (q[1] - maxY - p.lift) * s;
+  octx.clearRect(0, 0, PX, PX); octx.lineCap = "round"; octx.lineJoin = "round";
+  const seg = (lm, c, w) => { octx.strokeStyle = c; octx.lineWidth = w; octx.beginPath(); octx.moveTo(X(lm[0]), Y(lm[0])); octx.lineTo(X(lm[1]), Y(lm[1])); octx.lineTo(X(lm[2]), Y(lm[2])); octx.stroke(); };
+  const far = demo.side ? shade(color, .55) : color;
+  if (demo.prop === "wall") { octx.fillStyle = "#2c2752"; octx.fillRect(X([-12, 0]) - 2, gy - 44, 3, 45); }
+  seg(j.la, far, 4); seg(j.ll, far, 4);
+  octx.strokeStyle = color; octx.lineWidth = 6; octx.beginPath(); octx.moveTo(X(j.hip), Y(j.hip)); octx.lineTo(X(j.neck), Y(j.neck)); octx.stroke();
+  const hx = Math.round(X(j.head)), hy = Math.round(Y(j.head));
+  octx.fillStyle = color; octx.beginPath(); octx.arc(hx, hy, 4.6, 0, 7); octx.fill();
+  seg(j.rl, color, 4); seg(j.ra, color, 4);
+  octx.fillStyle = "#f4f1ff";                                     // accessoire choisi
+  if (acc === "band") octx.fillRect(hx - 5, hy - 2, 10, 2);
+  if (acc === "cap") { octx.fillRect(hx - 5, hy - 6, 10, 3); octx.fillRect(fl > 0 ? hx + 2 : hx - 8, hy - 4, 6, 2); }
+  if (acc === "bun") octx.fillRect(hx - 2, hy - 9, 5, 4);
+  if (demo.kb) { const a = j.ra[2], b = j.la[2], h = demo.kb === "both" ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a;
+    octx.fillStyle = "#f4f1ff"; octx.fillRect(X(h) - 3, Y(h) + 1, 6, 5); octx.fillStyle = "#0d0b1a"; octx.fillRect(X(h) - 2, Y(h) + 2, 4, 3); }
+  if (demo.prop === "glass") { const h = j.ra[2]; octx.fillStyle = "#3ab8ff"; octx.fillRect(X(h) - 1, Y(h) - 4, 3, 5); }
+  const img = octx.getImageData(0, 0, PX, PX), d = img.data;
+  for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0;   // bords nets façon pixel art
+  octx.putImageData(img, 0, 0);
+  octx.fillStyle = "#2c2752"; octx.fillRect(6, gy + 1, PX - 12, 2);    // le sol
+  const dpr = window.devicePixelRatio || 1, W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
+  if (!W || !H) return;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H);
+  const fit = Math.min(W, H) / PX, k = fit >= 1 ? Math.floor(fit) : fit, size = PX * k;   // agrandissement entier = pixels nets
+  ctx.drawImage(off, Math.round((W - size) / 2), Math.round(H - size), size, size);
+}
+let animT = 0, animLast = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!(S && S.paused)) animT += Math.min(100, ts - (animLast || ts)) / 1000;
+  animLast = ts;
+  const gb = settings.theme === "gameboy";                                  // en Game Boy, tout est vert foncé
+  const color = gb ? "#0f380f" : (profile && profile.color) || COLORS[0], acc = (profile && profile.acc) || "band";
+  $$("canvas[data-ava]").forEach(c => { if (c.offsetParent !== null || c.id === "sAva" && !$("#session").hidden)
+    drawAvatar(c, c.dataset.demo || "lymphHop", animT, gb ? color : c.dataset.color || color, c.dataset.acc || acc); });
+}
+requestAnimationFrame(loop);
+
+/* ---------------- séance du jour (générée) ---------------- */
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const kindOf = id => { const tg = EXI[id] ? EXI[id].tags : []; return tg.includes("warmup") ? "warm" : (tg[0] === "calm" || tg[0] === "stretch") ? "calm" : "work"; };
+const workStep = (m, dur, kind, block) => ({ kind, m, name: moveName(m), tip: moveTip(m), demo: moveDemo(m), dur, block });
+const pauseStep = (dur, block) => ({ kind: "pause", name: t("breathe"), tip: t("breatheTip"), demo: "breathe", dur, block });
+const waterStep = dur => ({ kind: "water", name: t("water"), tip: t("waterTip"), demo: "drink", dur, block: "💧" });
+function dailySession(date = new Date(), minutes = 0) {
+  const lazy = minutes > 0 && minutes < 10, M = minutes || profile.minutes, T = M * 60, R = rng(hash(dayKey(date) + profile.name + (lazy ? "z" : "")));
+  const used = new Set();
+  const pick = pool => { const ok = pool.filter(e => !SECOND.has(e.id)); const fresh = ok.filter(e => !used.has(e.id)); const list = fresh.length ? fresh : ok; const e = list[Math.floor(R() * list.length)]; used.add(e.id); return e.id; };
+  const tagged = tag => EX.filter(e => e.tags.includes(tag));
+  const steps = [], warmN = M <= 10 ? 2 : 3, coolN = 2;
+  for (let i = 0; i < warmN; i++) steps.push(workStep(pick(tagged("warmup")), 30, "warm", t("warm")));
+  const likes = profile.likes.length ? profile.likes : ["cardio", "strength", "abs"];
+  const room = T - warmN * 30 - coolN * 30;
+  let n = Math.floor((room + 15) / 45); n = Math.max(2, Math.floor((room - Math.floor((n - 1) / 6) * 20 + 15) / 45));
+  const main = [];
+  for (let i = 0; main.length < n; i++) { const id = pick(tagged(likes[i % likes.length])); main.push(id); if (PAIRS[id] && main.length < n) main.push(PAIRS[id]); }
+  main.forEach((id, i) => {
+    steps.push(workStep(id, 30, kindOf(id) === "calm" ? "calm" : "work", t("block", { n: Math.floor(i / 6) + 1 })));
+    if (i === main.length - 1) return;
+    steps.push(i % 6 === 5 ? waterStep(20) : pauseStep(15, t("block", { n: Math.floor(i / 6) + 1 })));
+  });
+  const coolPool = EX.filter(e => e.tags.includes("stretch") || e.tags.includes("calm"));
+  for (let i = 0; i < coolN; i++) steps.push(workStep(pick(coolPool), 30, "calm", t("cool")));
+  const diff = T - steps.reduce((s, x) => s + x.dur, 0), cools = steps.slice(-coolN);   // on tombe pile sur la durée choisie
+  cools.forEach((s, i) => { s.dur = Math.max(15, s.dur + Math.floor(diff / coolN) + (i === 0 ? diff % coolN : 0)); });
+  return lazy ? { id: "lazy", name: t("lazyName"), lazy: true, steps } : { id: "auto", name: t("today"), steps };
+}
+/* ---------------- routines perso ---------------- */
+const FORMATS = { simple: { work: 30, rest: 10, rounds: 1 }, tabata: { work: 20, rest: 10, rounds: 2 }, circuit: { work: 40, rest: 20, rounds: 3 }, easy: { work: 30, rest: 30, rounds: 2 } };
+function routineSession(r) {
+  const f = FORMATS[r.format] || FORMATS.simple, steps = [];
+  for (let k = 0; k < f.rounds; k++) {
+    const block = f.rounds > 1 ? t("round", { n: k + 1, of: f.rounds }) : r.name;
+    r.moves.forEach((m, i) => { steps.push(workStep(m, f.work, "work", block)); if (i < r.moves.length - 1) steps.push(pauseStep(f.rest, block)); });
+    if (k < f.rounds - 1) steps.push(waterStep(20));
+  }
+  return { id: r.id, name: r.name, link: r.link, steps };
+}
+function currentSession() {
+  const r = routines.find(x => x.id === selected);
+  if (selected !== "auto" && !r) { selected = "auto"; save(); }
+  return r ? routineSession(r) : dailySession();
+}
+
+/* ---------------- série & points ---------------- */
+const isTraining = d => settings.days.includes(d.getDay()) && !offDays[dayKey(d)];
+const doneDays = () => new Set(history.filter(h => h.valid).map(h => h.day));
+function streak() {
+  const done = doneDays(), d = new Date();
+  const back = () => { let g = 0; do d.setDate(d.getDate() - 1); while (!isTraining(d) && ++g < 400); };
+  if (!isTraining(d) || !done.has(dayKey(d))) back();
+  let n = 0; while (done.has(dayKey(d))) { n++; back(); }
+  return n;
+}
+const weekScore = (ref = new Date()) => { const m = monday(ref).getTime(); return history.filter(h => monday(new Date(h.date)).getTime() === m).reduce((s, h) => s + h.pts, 0); };
+function bestStreak() {
+  const done = doneDays(), first = history.length ? keyDate(history.reduce((m, h) => h.day < m ? h.day : m, history[0].day)) : null;
+  if (!first) return 0;
+  let best = 0, cur = 0; const d = new Date(first), end = new Date();
+  while (d <= end) { if (isTraining(d)) { if (done.has(dayKey(d))) best = Math.max(best, ++cur); else if (dayKey(d) !== dayKey(end)) cur = 0; } d.setDate(d.getDate() + 1); }
+  return best;
+}
+function badgeList() {
+  const valid = history.filter(h => h.valid), best = bestStreak();
+  return [
+    ["first", "🚀", "bdFirst", valid.length >= 1], ["ten", "🔟", "bdTen", valid.length >= 10], ["fifty", "💯", "bdFifty", valid.length >= 50],
+    ["s7", "🔥", "bdS7", best >= 7], ["s30", "🌋", "bdS30", best >= 30], ["perfect", "📅", "bdPerfect", history.some(h => h.perfect)],
+    ["lazy", "😴", "bdLazy", history.some(h => h.lazy && h.valid)], ["back", "🔁", "bdBack", history.some(h => h.back)],
+    ["verified", "✅", "bdVerified", history.some(h => h.verified)],
+    // --- trophées en plus ---
+    ["c25", "🥉", "bdC25", valid.length >= 25], ["c100", "🥇", "bdC100", valid.length >= 100],
+    ["s14", "⚡", "bdS14", best >= 14], ["s100", "👑", "bdS100", best >= 100],
+    ["perfect4", "⚙️", "bdPerfect4", history.filter(h => h.perfect).length >= 4],
+    ["early", "🌅", "bdEarly", valid.some(h => new Date(h.date).getHours() < 7)],
+    ["night", "🌙", "bdNight", valid.some(h => new Date(h.date).getHours() >= 21)],
+    ["twice", "✌️", "bdTwice", Object.values(valid.reduce((c, h) => (c[h.day] = (c[h.day] || 0) + 1, c), {})).some(n => n >= 2)],
+    ["weekend", "🏖️", "bdWeekend", valid.some(h => [0, 6].includes(keyDate(h.day).getDay()))],
+    ["hours10", "⏱️", "bdHours", valid.reduce((s, h) => s + (h.dur || 0), 0) >= 36000],
+    ["lazy5", "🛋️", "bdLazy5", history.filter(h => h.lazy && h.valid).length >= 5],
+    ["creator", "🎬", "bdCreator", routines.length >= 1],
+    ["sharer", "📤", "bdSharer", !!settings.shared],
+    ["world", "🌍", "bdWorld", !!settings.world],
+    ["podium", "🏆", "bdPodium", !!settings.bestRank && settings.bestRank <= 3],
+    ["champ", "🥇", "bdChamp", settings.bestRank === 1]
+  ].map(([id, ic, k, on]) => ({ id, ic, name: t(k), on }));
+}
+function hiScores() {
+  const w = {};
+  history.forEach(h => { const k = dayKey(monday(new Date(h.date))); w[k] = (w[k] || 0) + h.pts; });
+  return Object.entries(w).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+}
+
+/* ---------------- son (puces façon console) ---------------- */
+let actx = null;
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (e) {}
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {}
+}
+function tone(f, d, when = 0, vol = .08) {
+  if (!settings.sound || !actx) return;
+  try { const t0 = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(vol, t0); g.gain.setValueAtTime(0.0001, t0 + d);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + d + .02); } catch (e) {}
+}
+const sfx = { blip: () => tone(440, .08), go: () => { tone(660, .1); tone(990, .22, .1); }, change: () => { tone(523, .08); tone(784, .14, .08); },
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .13, i * .11)) };
+let wake = null;
+const wakeOn = async () => { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } } catch (e) { wake = null; } };
+const wakeOff = () => { try { wake && wake.release(); } catch (e) {} wake = null; };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S) wakeOn(); });
+
+/* ---------------- vérification par les capteurs du téléphone ----------------
+   L'accéléromètre donne l'agitation du téléphone (en poche ou en main). Chaque seconde d'effort,
+   on regarde si l'agitation moyenne dépasse un seuil (plus bas pour le Tai Chi, qui est lent).
+   Séance vérifiée si ≥ 60 % des secondes d'effort sont « en mouvement ». Tout reste sur le téléphone. */
+const MV = { on: false, avail: false, perm: "unknown", g: [0, 0, 0], sum: 0, n: 0 };
+const MOVE_MIN = { work: .6, warm: .45, calm: .15 };   // agitation moyenne minimale (m/s²) par type d'exercice
+function motionRequest() {   // doit être appelée directement dans le clic (exigé par l'iPhone)
+  MV.avail = false; MV.sum = 0; MV.n = 0; MV.perm = "unknown";
+  try {
+    if (typeof DeviceMotionEvent === "undefined") { MV.perm = "none"; return; }
+    if (typeof DeviceMotionEvent.requestPermission === "function")
+      DeviceMotionEvent.requestPermission().then(s => { MV.perm = s; if (s === "granted") motionOn(); }).catch(() => { MV.perm = "denied"; });
+    else { MV.perm = "granted"; motionOn(); }
+  } catch (e) { MV.perm = "denied"; }
+}
+function onMotion(e) {
+  let dyn = null;
+  const a = e.acceleration;
+  if (a && a.x != null) dyn = Math.hypot(a.x, a.y || 0, a.z || 0);          // accélération sans la gravité
+  else {                                                                     // sinon on retire la gravité nous-mêmes
+    const g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
+    const k = .92; MV.g = [k * MV.g[0] + (1 - k) * g.x, k * MV.g[1] + (1 - k) * g.y, k * MV.g[2] + (1 - k) * g.z];
+    dyn = Math.hypot(g.x - MV.g[0], g.y - MV.g[1], g.z - MV.g[2]);
+  }
+  if (!isFinite(dyn)) return;
+  MV.avail = true; MV.sum += dyn; MV.n++;
+}
+function motionOn() { if (!MV.on) { MV.on = true; window.addEventListener("devicemotion", onMotion); } }
+function motionOff() { if (MV.on) { MV.on = false; window.removeEventListener("devicemotion", onMotion); } }
+function motionFlush() { const m = MV.n ? MV.sum / MV.n : 0; MV.sum = 0; MV.n = 0; return m; }
+function motionVerdict(mv) {
+  const ratio = mv.effort ? mv.active / mv.effort : 0, p = Math.round(ratio * 100);
+  const big = mv.means.filter(x => x > .3), avg = big.reduce((s, x) => s + x, 0) / (big.length || 1);
+  const sd = Math.sqrt(big.reduce((s, x) => s + (x - avg) ** 2, 0) / (big.length || 1));
+  if (!MV.avail) return { ok: false, p, key: MV.perm === "denied" ? "vDenied" : "vNone" };
+  if (big.length >= 20 && sd / avg < .06) return { ok: false, p, key: "vWeird" };   // trop parfait : machine, pas humain
+  return { ok: ratio >= .6, p, key: ratio >= .6 ? "vOk" : "vLow" };
+}
+function updateMove() {
+  const el = $("#sMove");
+  if (!MV.avail || !S || S.mv.cur === null) { el.hidden = true; return; }
+  el.hidden = false; el.classList.toggle("on", S.mv.cur); el.textContent = S.mv.cur ? t("moving") : t("still");
+}
+
+/* ---------------- écrans ---------------- */
+const screen = $("#screen");
+function sheet(html) { $("#sheetIn").innerHTML = html; $("#sheet").hidden = false; }
+const closeSheet = () => { $("#sheet").hidden = true; $("#sheetIn").innerHTML = ""; };
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+function armed(btn, label, action) {
+  if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.classList.remove("armed"); btn.innerHTML = btn.dataset.orig; action(); return; }
+  btn.dataset.orig = btn.innerHTML; btn.innerHTML = label; btn.classList.add("armed");
+  btn.dataset.armed = setTimeout(() => { delete btn.dataset.armed; btn.classList.remove("armed"); btn.innerHTML = btn.dataset.orig; }, 3000);
+}
+
+/* --- les 3 questions --- */
+let ob = null;
+function renderOnboarding(step = 1) {
+  ob = ob || { name: "", likes: [], minutes: 20, color: COLORS[Math.floor(Math.random() * COLORS.length)], acc: "band" };
+  applyTheme(ob.color);                                                   // l'ambiance suit la couleur dès le premier écran
+  const dots = `<div class="dots">${[1, 2, 3].map(i => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+  const langs = `<div class="chips" style="justify-content:flex-end">${["fr", "en"].map(l => `<button class="chip ${lang === l ? "on" : ""}" data-lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`;
+  let body = "";
+  if (step === 1) body = `
+    <div class="stage"><canvas data-ava data-demo="jack" data-color="${ob.color}" data-acc="${ob.acc}"></canvas></div>
+    <h1 class="px">${t("ob1")}</h1><p class="hint">${t("ob1h")}</p>
+    <input class="field" id="obName" maxlength="20" autocomplete="off" placeholder="${t("ob1p")}" value="${esc(ob.name)}">
+    <p class="px title" id="obPreview" style="font-size:.75rem">${esc(t("steelName", { name: ob.name || "???" })).toUpperCase()}</p>
+    <p class="hint">${t("color")}</p>
+    <div class="colors">${COLORS.map(c => `<button data-color="${c}" class="${c === ob.color ? "on" : ""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div>
+    <div class="chips wrapit">${ACCS.map(a => `<button class="chip ${ob.acc === a ? "on" : ""}" data-acc="${a}">${t("acc_" + a)}</button>`).join("")}</div>
+    <button class="btn yes" id="obNext" ${ob.name.trim() ? "" : "disabled"}>${t("next")}</button>`;
+  if (step === 2) body = `
+    <h1 class="px">${t("ob2")}</h1><p class="hint">${t("ob2h")}</p>
+    <div class="chips wrapit">${CATS.map(c => `<button class="chip ${ob.likes.includes(c) ? "on" : ""}" data-like="${c}">${t("cat_" + c)}</button>`).join("")}</div>
+    <button class="btn yes" id="obNext">${t("next")}</button>`;
+  if (step === 3) body = `
+    <h1 class="px">${t("ob3")}</h1><p class="hint">${t("ob3h")}</p>
+    <div class="mins">${[10, 20, 30].map(m => `<button class="chip ${ob.minutes === m ? "on" : ""}" data-min="${m}">${m}<br>MIN</button>`).join("")}</div>
+    <button class="btn yes" id="obNext">${t("go")}</button>`;
+  screen.className = "wrap ob"; screen.innerHTML = langs + dots + body;
+  $$("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; document.documentElement.lang = lang; renderOnboarding(step); });
+  const nm = $("#obName");
+  if (nm) nm.oninput = () => { ob.name = nm.value; $("#obPreview").textContent = t("steelName", { name: ob.name.trim() || "???" }).toUpperCase(); $("#obNext").disabled = !ob.name.trim(); };
+  $$("[data-color]").forEach(b => b.onclick = () => { ob.color = b.dataset.color; renderOnboarding(1); });
+  $$("button[data-acc]").forEach(b => b.onclick = () => { ob.acc = b.dataset.acc; renderOnboarding(1); });
+  $$("[data-like]").forEach(b => b.onclick = () => { const c = b.dataset.like; ob.likes = ob.likes.includes(c) ? ob.likes.filter(x => x !== c) : [...ob.likes, c]; b.classList.toggle("on"); });
+  $$("[data-min]").forEach(b => b.onclick = () => { ob.minutes = +b.dataset.min; $$("[data-min]").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#obNext").onclick = () => {
+    if (step < 3) return renderOnboarding(step + 1);
+    profile = { name: ob.name.trim().slice(0, 20), likes: ob.likes, minutes: ob.minutes, color: ob.color, acc: ob.acc, lang, created: new Date().toISOString() };
+    save(); ob = null; applyTheme(); renderHome(); if (pendingImport) showImport(pendingImport);
+  };
+}
+
+/* --- accueil --- */
+/* =====================================================================
+   NAVIGATION : 5 onglets en bas, façon jeu mobile
+   🏠 ACCUEIL · 🏅 TROPHÉES · ▶ SÉANCE D'ACIER (centre) · 🌍 CLASSEMENT · 👤 PROFIL
+   ===================================================================== */
+const TABS = ["home", "trophies", "play", "world", "profile"];
+let tab = LS.get("tab", "home"); if (!TABS.includes(tab)) tab = "home";
+function setTab(k) { tab = k; LS.set("tab", k); renderHome(); window.scrollTo(0, 0); }
+function renderNav() {
+  const bar = $("#tabs"); bar.hidden = false;
+  bar.innerHTML = [["home", "🏠", t("tHome")], ["trophies", "🏅", t("tTroph")], ["play", "▶", t("tPlay")], ["world", "🌍", t("tWorld")], ["profile", "👤", t("tProfile")]]
+    .map(([k, ic, l]) => `<button class="${k === "play" ? "mid" : ""}${tab === k ? " on" : ""}" data-nav="${k}" aria-current="${tab === k ? "page" : "false"}"><span aria-hidden="true">${ic}</span><small>${l}</small></button>`).join("");
+  $$("[data-nav]", bar).forEach(b => b.onclick = () => setTab(b.dataset.nav));
+}
+function renderHome() {
+  closeSheet(); renderNav();
+  screen.className = "wrap tabbed";
+  ({ home: renderAccueil, trophies: renderTrophies, play: renderPlay, world: renderWorld, profile: renderProfile }[tab] || renderAccueil)();
+  $$("[data-lang]", screen).forEach(b => b.onclick = () => { lang = b.dataset.lang; profile.lang = lang; document.documentElement.lang = lang; save(); renderHome(); });
+  $$("[data-go]", screen).forEach(b => b.onclick = () => setTab(b.dataset.go));
+  $$("[data-join]", screen).forEach(b => b.onclick = joinBoard);
+}
+// Rejoindre la ligue Acier (un seul classement pour tout le monde) et voir le classement tout de suite
+function joinBoard() {
+  ensureIds(); settings.world = true; save(); tab = "world"; LS.set("tab", tab); renderHome(); syncBoard();
+  setTimeout(() => { const b = $("#board"); if (b) b.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+}
+// en-tête commun : score, série, choix de langue FR | EN, titre « BLAZE D'ACIER »
+const topHtml = (sub = "") => `<header class="top"><canvas class="mini" data-ava data-demo="lymphHop" aria-hidden="true"></canvas>
+    <span class="px score">${weekScore()} ${t("pts")} · 🔥${streak()}</span>
+    <span class="langs" role="group" aria-label="${t("lang")}">${["fr", "en"].map(l => `<button class="${lang === l ? "on" : ""}" data-lang="${l}" aria-pressed="${lang === l}">${l.toUpperCase()}</button>`).join("")}</span></header>
+  <h1 class="px title">${esc(t("steelName", { name: profile.name })).toUpperCase()}</h1>${sub ? `<p class="px sub">${sub}</p>` : ""}`;
+
+/* --- le concours de la semaine (remis à zéro chaque lundi) --- */
+function contest() {
+  const now = new Date(), end = monday(now); end.setDate(end.getDate() + 7);
+  const ms = end - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  const m0 = monday(now), wk = [...Array(7)].map((_, i) => { const x = new Date(m0); x.setDate(x.getDate() + i); return x; });
+  const goal = Math.max(1, wk.filter(isTraining).length), done = doneDays(), got = wk.filter(x => done.has(dayKey(x))).length;
+  const rank = settings.world && board.data && board.data.me ? board.data.me.r : null;
+  return { left: d > 0 ? t("cLeftD", { d, h }) : t("cLeftH", { h, m }), goal, got: Math.min(got, goal), pct: Math.min(100, Math.round(got / goal * 100)), rank, total: board.data ? board.data.total : 0 };
+}
+const contestHtml = () => { const c = contest(); return `<section class="panel contest"><div class="row"><h2 class="px" style="margin:0">${t("cTitle")}</h2><span class="px tag">⏱ ${c.left}</span></div>
+    <div class="row" style="margin-top:12px"><span class="px big3">${weekScore()} <small>${t("pts")}</small></span>
+      <span class="px big3">${c.rank ? `#${c.rank} <small>/ ${c.total}</small>` : settings.world ? `<button class="chip" data-go="play">${t("cFirst")}</button>` : `<button class="chip" data-join>${t("cJoin")}</button>`}</span></div>
+    <p class="hint" style="margin-top:10px">${t("cGoal", { got: c.got, goal: c.goal })}</p>
+    <div class="gauge"><i style="width:${c.pct}%"></i></div></section>`; };
+
+/* --- 🏠 ACCUEIL --- */
+function renderAccueil() {
+  const today = dayKey(new Date()), doneToday = doneDays().has(today), sess = currentSession(), total = sess.steps.reduce((s, x) => s + x.dur, 0);
+  const m0 = monday(new Date()), letters = I18N[lang].days7, done = doneDays();
+  const days = [...Array(7)].map((_, i) => { const d = new Date(m0); d.setDate(d.getDate() + i); return d; });
+  const bl = badgeList(), on = bl.filter(b => b.on);
+  screen.innerHTML = topHtml(t("tagline")) + `
+    <div class="stage"><canvas data-ava data-demo="${doneToday ? "jumpHigh" : "jack"}" aria-hidden="true"></canvas></div>
+    ${doneToday ? `<section class="panel done-card"><p class="px">${t("hDone")}</p><p class="hint">${t("hDoneH")}</p></section>`
+      : `<button class="big" id="goNow">${t("hGo")}<small>${esc(sess.name)} · ${fmt(total)}</small></button>`}
+    <button class="btn yes invitebig" id="hInvite">${t("wInvite")}<small>${t("hInviteH")}</small></button>
+    ${contestHtml()}
+    <section class="panel"><div class="row"><h2 class="px" style="margin:0">${t("week")}</h2><span class="px" style="font-size:.6rem">🔥 ${streak()}</span></div>
+      <div class="week">${days.map((d, i) => { const k = dayKey(d); const cls = ["day", done.has(k) && "done", !isTraining(d) && "off", k === today && "today"].filter(Boolean).join(" ");
+        return `<button class="${cls}" data-day="${k}" aria-label="${d.toLocaleDateString(lang)}"><span>${letters[i]}</span><b>${done.has(k) ? "✓" : d.getDate()}</b></button>`; }).join("")}</div>
+      <p class="hint" style="margin-top:10px">${t("offTip")}</p></section>
+    <button class="panel shortcut" data-go="trophies"><span class="px">🏅 ${t("tTroph")}</span><span class="px">${on.length}/${bl.length} ›</span></button>
+    <p class="hint foot">${t("foot")}</p>`;
+  const g = $("#goNow"); if (g) g.onclick = () => startSession(currentSession());
+  // inviter = rejoindre la ligue (si pas encore fait) + envoyer son lien perso
+  $("#hInvite").onclick = () => { if (!settings.world) { ensureIds(); settings.world = true; save(); renderHome(); } invite(); };
+  $$("[data-day]").forEach(b => b.onclick = () => {
+    const k = b.dataset.day, d = keyDate(k);
+    if (k < today || !settings.days.includes(d.getDay())) return;      // repos possible aujourd'hui et pour les jours à venir
+    if (offDays[k]) delete offDays[k]; else offDays[k] = true; save(); renderHome();
+  });
+  if (settings.world && Date.now() - board.at > 60000) syncBoard();
+}
+
+/* --- ▶ SÉANCE D'ACIER --- */
+function renderPlay() {
+  const sess = currentSession(), total = sess.steps.reduce((s, x) => s + x.dur, 0);
+  const groups = []; sess.steps.forEach(s => { if (!s.m) return; const g = groups[groups.length - 1]; if (g && g.block === s.block) g.items.push(s); else groups.push({ block: s.block, items: [s] }); });
+  screen.innerHTML = topHtml(t("pSub")) + `
+    <div class="chips">${[{ id: "auto", name: t("today") }, ...routines].map(r => `<button class="chip ${selected === r.id ? "on" : ""}" data-sel="${r.id}">${esc(r.name)}</button>`).join("")}</div>
+    <button class="big" id="go">${t("start")}<small>${esc(sess.name)} · ${fmt(total)} · ${t("steps", { n: sess.steps.length })}</small></button>
+    <button class="btn" id="lazy">${t("lazy")}</button>
+    <section class="panel"><h2 class="px">${t("pPlan")}</h2>
+      ${groups.map(g => `<details class="blk"><summary class="px">${esc(g.block)} <small>${g.items.length} ${t("pMoves")}</small></summary>
+        <ol>${g.items.map(s => `<li><span>${esc(s.name)}</span><em>${s.dur} s</em><a class="yt" href="${esc(videoUrl(s.m))}" target="_blank" rel="noopener">▶</a></li>`).join("")}</ol></details>`).join("")}
+      <p class="hint" style="margin-top:8px">${t("pPlanH")}</p></section>
+    <section class="panel"><h2 class="px">${t("routines")}</h2>
+      ${routines.length ? routines.map(r => `<div class="row" style="padding:6px 0"><span style="font-weight:800;min-width:0;overflow-wrap:anywhere">${esc(r.name)}</span>
+        <span style="display:flex;gap:6px;flex:none"><button class="chip" data-share="${r.id}">${t("share")}</button><button class="chip" data-del="${r.id}">${t("del")}</button></span></div>`).join("") : `<p class="hint">${t("noR")}</p>`}
+      <button class="btn" id="newR" style="margin-top:12px">${t("newR")}</button></section>`;
+  $("#go").onclick = () => startSession(currentSession());
+  $("#lazy").onclick = () => startSession(dailySession(new Date(), 5));
+  $("#newR").onclick = () => renderBuilder();
+  $$("[data-sel]").forEach(b => b.onclick = () => { selected = b.dataset.sel; save(); renderHome(); });
+  $$("[data-del]").forEach(b => b.onclick = () => armed(b, t("sure"), () => { routines = routines.filter(r => r.id !== b.dataset.del); if (selected === b.dataset.del) selected = "auto"; save(); renderHome(); }));
+  $$("[data-share]").forEach(b => b.onclick = () => shareRoutine(routines.find(r => r.id === b.dataset.share)));
+}
+
+/* --- 🏅 TROPHÉES : stats, badges, records --- */
+function renderTrophies() {
+  const hs = hiScores(), bl = badgeList();
+  const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  screen.innerHTML = topHtml() + `
+    <section class="panel"><h2 class="px">${t("stats")}</h2>
+      <div class="kpis">${kpi(weekScore(), t("kWeek"))}${kpi(streak(), t("kStreak"))}${kpi(bestStreak(), t("kBest"))}${kpi(history.filter(h => h.valid).length, t("kCount"))}</div></section>
+    <section class="panel"><div class="row"><h2 class="px" style="margin:0">${t("badges")}</h2><span class="px" style="font-size:.6rem">${bl.filter(b => b.on).length}/${bl.length}</span></div>
+      <div class="badges" style="margin-top:12px">${bl.map(b => `<div class="badge${b.on ? "" : " off"}"><i aria-hidden="true">${b.ic}</i><span>${esc(b.name)}</span></div>`).join("")}</div>
+      <p class="hint" style="margin-top:10px">${t("bonusHelp")}</p></section>
+    <section class="panel"><h2 class="px">${t("hs")}</h2>
+      ${hs.length ? `<ol class="hs">${hs.map(([k, v], i) => `<li><span>${i + 1}.</span><span>${esc(profile.name.toUpperCase())} · ${keyDate(k).toLocaleDateString(lang, { day: "numeric", month: "short" })}</span><span>${v}</span></li>`).join("")}</ol>` : `<p class="hint">${t("hsEmpty")}</p>`}</section>`;
+}
+
+/* --- 👤 PROFIL : ton blaze, ton avatar, tes réglages --- */
+// mini aperçu de chaque style, aux couleurs que tu as choisies
+function themePreview(k) {
+  const c = profile.color || COLORS[0], [h] = hexHsl(c), hot = `hsl(${(h + 150) % 360} 95% 62%)`;
+  if (k === "classic") return { bg: "#151a24", line: "#2a3242", accent: c, accent2: "#ff2e63" };
+  if (k === "gameboy") return { bg: "#9bbc0f", line: "#306230", accent: "#0f380f", accent2: "#306230" };
+  if (k === "neon") return { bg: `radial-gradient(circle at 50% 0%, hsl(${h} 70% 24%), hsl(${h} 65% 7%) 75%)`, line: `hsl(${h} 55% 35%)`, accent: c, accent2: hot };
+  return { bg: `hsl(${h} 38% 6%)`, line: `hsl(${h} 34% 23%)`, accent: c, accent2: hot };
+}
+function renderProfile() {
+  const letters = I18N[lang].days7, order = [1, 2, 3, 4, 5, 6, 0];
+  screen.innerHTML = topHtml() + `
+    <section class="panel stylebox"><h2 class="px">${t("style")}</h2>
+      <div class="themes">${THEMES.map(([k, l]) => { const p = themePreview(k), on = (settings.theme || "classic") === k;
+        return `<button class="themecard${on ? " on" : ""}" data-theme-pick="${k}" aria-pressed="${on}">
+          <span class="tprev" style="background:${p.bg};border-color:${p.line}"><b style="color:${p.accent}">ACIER</b><i style="background:${p.accent}"></i><i style="background:${p.accent2};width:45%"></i></span>
+          <span class="tname">${l}</span></button>`; }).join("")}</div>
+      <p class="hint" style="margin:14px 0 8px">${t("color")}</p>
+      <div class="colors">${COLORS.map(c => `<button data-color="${c}" class="${c === profile.color ? "on" : ""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div>
+      <p class="hint" style="margin-top:10px">${t("styleH")}</p></section>
+    <section class="panel"><h2 class="px">${t("blaze")}</h2>
+      <input class="field" id="sName" maxlength="20" value="${esc(profile.name)}" aria-label="${t("blaze")}">
+      <p class="hint" style="margin-top:8px">${t("blazeH")}</p>
+      <div class="stage" style="height:150px;margin-top:10px"><canvas data-ava data-demo="jack" aria-hidden="true"></canvas></div>
+      <div class="chips wrapit" style="margin-top:12px">${ACCS.map(a => `<button class="chip ${(profile.acc || "band") === a ? "on" : ""}" data-acc="${a}">${t("acc_" + a)}</button>`).join("")}</div></section>
+    <section class="panel"><h2 class="px">${t("mySession")}</h2>
+      <p class="hint">${t("likes")}</p>
+      <div class="chips wrapit" style="margin:8px 0 14px">${CATS.map(c => `<button class="chip ${profile.likes.includes(c) ? "on" : ""}" data-like="${c}">${t("cat_" + c)}</button>`).join("")}</div>
+      <p class="hint">${t("minutes")}</p>
+      <div class="mins" style="margin:8px 0 14px">${[10, 20, 30].map(m => `<button class="chip ${profile.minutes === m ? "on" : ""}" data-min="${m}">${m} MIN</button>`).join("")}</div>
+      <p class="hint">${t("days")}</p>
+      <div class="chips wrapit" style="margin-top:8px">${order.map(d => `<button class="chip ${settings.days.includes(d) ? "on" : ""}" data-wd="${d}">${letters[(d + 6) % 7]}</button>`).join("")}</div>
+      <p class="hint" style="margin-top:8px">${t("daysH")}</p></section>
+    <section class="panel"><h2 class="px">${t("settings")}</h2>
+      <div class="row"><span class="px" style="font-size:.55rem">${t("lang")}</span>
+      <span class="chips">${["fr", "en"].map(l => `<button class="chip ${lang === l ? "on" : ""}" data-lang="${l}">${l === "fr" ? "🇫🇷 FR" : "🇬🇧 EN"}</button>`).join("")}</span></div>
+      <div class="row" style="margin-top:12px"><span class="px" style="font-size:.55rem">${t("sound")}</span>
+      <span class="chips"><button class="chip ${settings.sound ? "on" : ""}" data-sound="1">${t("yes")}</button><button class="chip ${settings.sound ? "" : "on"}" data-sound="0">${t("no")}</button></span></div>
+      <div class="row" style="margin-top:12px"><span class="px" style="font-size:.55rem;min-width:0">${t("verify")}</span>
+      <span class="chips"><button class="chip ${settings.verify ? "on" : ""}" data-verify="1">${t("yes")}</button><button class="chip ${settings.verify ? "" : "on"}" data-verify="0">${t("no")}</button></span></div>
+      <p class="hint" style="margin-top:8px">${t("verifyH")}</p></section>
+    <p class="hint">🔒 ${t("privacy")}</p>
+    <button class="btn danger" id="wipe">${t("wipe")}</button>
+    <p class="hint foot">Acier · version 2.1 · 11/12/2026</p>`;
+  $("#sName").onchange = e => { const v = e.target.value.trim().slice(0, 20); if (v) { profile.name = v; save(); board.at = 0; renderHome(); } };
+  $$("[data-color]").forEach(b => b.onclick = () => { profile.color = b.dataset.color; save(); board.at = 0; applyTheme(); renderHome(); });
+  $$("button[data-acc]").forEach(b => b.onclick = () => { profile.acc = b.dataset.acc; save(); board.at = 0; renderHome(); });
+  $$("[data-like]").forEach(b => b.onclick = () => { const c = b.dataset.like; profile.likes = profile.likes.includes(c) ? profile.likes.filter(x => x !== c) : [...profile.likes, c]; save(); renderHome(); });
+  $$("[data-min]").forEach(b => b.onclick = () => { profile.minutes = +b.dataset.min; save(); renderHome(); });
+  $$("[data-wd]").forEach(b => b.onclick = () => { const d = +b.dataset.wd; settings.days = settings.days.includes(d) ? settings.days.filter(x => x !== d) : [...settings.days, d]; if (!settings.days.length) settings.days = [d]; save(); renderHome(); });
+  $$("[data-sound]").forEach(b => b.onclick = () => { settings.sound = b.dataset.sound === "1"; save(); renderHome(); });
+  $$("[data-theme-pick]").forEach(b => b.onclick = () => { settings.theme = b.dataset.themePick; save(); applyTheme(); renderHome(); });
+  $$("[data-verify]").forEach(b => b.onclick = () => { settings.verify = b.dataset.verify === "1"; save(); renderHome(); });
+  $("#wipe").onclick = function () { armed(this, t("wipeSure"), () => {
+    const done = () => { LS.wipe(); location.replace(location.pathname); };
+    if (settings.world && settings.pid) api("forget", { id: settings.pid, secret: settings.psec }).then(done, done); else done(); }); };
+}
+
+/* --- 🌍 CLASSEMENT : le concours mondial --- */
+function renderWorld() {
+  screen.innerHTML = topHtml() + contestHtml() + `
+    <section class="panel"><h2 class="px">${t("wTitle")}</h2><p class="hint" style="margin-bottom:12px">${t("worldIntro")}</p><div id="board"></div></section>
+    ${settings.world ? `<section class="panel invite"><button class="btn yes" id="wInvite">${t("wInvite")}</button><p class="hint" style="margin-top:8px">${t("wInviteH")}</p></section>` : ""}
+    ${settings.world ? `<section class="panel"><h2 class="px">${t("wYou")}</h2>
+      <p class="hint">${t("wIn", { c: myCode() })}</p>
+      <button class="btn danger" id="wLeave" style="margin-top:10px">${t("wLeave")}</button><p class="hint" style="margin-top:8px">${t("wLeaveH")}</p></section>` : ""}`;
+  renderBoard();
+  if (settings.world && Date.now() - board.at > 15000) syncBoard();
+  const inv = $("#wInvite"); if (inv) inv.onclick = invite;
+  const leave = $("#wLeave");
+  if (leave) leave.onclick = function () { armed(this, t("sure"), () => {
+    const off = () => { settings.world = false; board.data = null; board.state = "idle"; save(); renderHome(); };
+    api("forget", { id: settings.pid, secret: settings.psec }).then(off, () => { $("#wLeave").textContent = t("wErr"); }); }); };
+}
+
+/* --- classement mondial anonyme (en option) ---
+   Envoyé : un identifiant aléatoire, ton blaze, ta couleur, ton accessoire, tes points de la semaine. Rien d'autre. */
+const board = { state: "idle", data: null, tab: "world", at: 0 };
+const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
+function ensureIds() { if (!settings.pid || !settings.psec) { settings.pid = rnd(16); settings.psec = rnd(32); save(); } }
+const myCode = () => (settings.pid || "").slice(0, 8).toUpperCase();
+const weekNow = () => dayKey(monday(new Date()));
+// Serveur : Supabase (gratuit, config.js) si branché, sinon les fonctions Netlify /api/...
+const SB = window.ACIER_SUPABASE && window.ACIER_SUPABASE.url && window.ACIER_SUPABASE.key ? window.ACIER_SUPABASE : null;
+async function api(path, body) {
+  if (SB) {
+    let fn, args;
+    if (path === "score") { fn = "acier_score"; args = { p_id: body.id, p_secret: body.secret, p_name: body.name, p_color: body.color, p_acc: body.acc, p_week: body.week, p_pts: body.pts }; }
+    else if (path === "forget") { fn = "acier_forget"; args = { p_id: body.id, p_secret: body.secret }; }
+    else { const q = new URLSearchParams(path.split("?")[1] || "");
+      fn = "acier_board"; args = { p_week: q.get("week"), p_me: q.get("me") || "", p_codes: (q.get("codes") || "").split(",").filter(Boolean) }; }
+    const r = await fetch(SB.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", apikey: SB.key }, SB.key.startsWith("eyJ") ? { Authorization: "Bearer " + SB.key } : {}), body: JSON.stringify(args) });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    if (j && j.error) throw new Error(j.error === "slow" ? "429" : j.error);
+    return j;
+  }
+  const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+/* --- 📨 invitations + ⚡ direct --- */
+const inviteUrl = () => location.origin + location.pathname + "#ami=" + myCode();
+function toast(msg) {
+  let el = $("#toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add("on"); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove("on"), 4000);
+}
+async function invite() {
+  ensureIds(); const url = inviteUrl(), text = t("wInviteMsg");
+  if (navigator.share) { try { await navigator.share({ title: "Acier", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + " " + url); toast(t("wCopied")); } catch { prompt("", url); }
+}
+// Lien d'invitation reçu : #ami=CODE → le pote est ajouté dans l'onglet AMIS
+(function readInvite() {
+  const m = location.hash.match(/^#ami=([A-Fa-f0-9]{8})$/); if (!m) return;
+  const c = m[1].toUpperCase(); window.history.replaceState(null, "", location.pathname + location.search);
+  if (c === myCode()) return;
+  // invité par un pote : il rejoint direct la ligue Acier, onglet AMIS (il peut quitter quand il veut dans Classement)
+  settings.friends = [...new Set([...(settings.friends || []), c])].slice(0, 50); settings.invitedBy = settings.invitedBy || c;
+  ensureIds(); settings.world = true; board.tab = "friends"; save();
+  tab = "world"; LS.set("tab", tab);                       // il arrive direct sur le classement
+  setTimeout(() => toast(t("wFriendIn", { c })), 600);
+})();
+const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000;
+  return s < 90 ? t("now") : t("ago", { n: s < 3600 ? Math.round(s / 60) + " min" : s < 86400 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + (lang === "fr" ? " j" : " d") }); };
+// Rafraîchissement en direct : toutes les 20 s sur l'onglet Classement, et dès qu'on revient dans l'app
+setInterval(() => { if (settings.world && tab === "world" && !document.hidden && !S) syncBoard(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && settings.world && !S && Date.now() - board.at > 15000) syncBoard(); });
+const pushScore = () => { ensureIds(); return api("score", { id: settings.pid, secret: settings.psec, name: profile.name, color: profile.color, acc: profile.acc || "band", week: weekNow(), pts: weekScore() }); };
+async function syncBoard() {
+  board.state = "loading"; board.at = Date.now(); renderBoard();
+  try {
+    if (weekScore() > 0) await pushScore().catch(e => { if (e.message !== "429") throw e; });
+    const prev = board.data, me = myCode();
+    board.data = await api(`leaderboard?week=${weekNow()}&me=${me}&codes=${(settings.friends || []).join(",")}`);
+    board.state = "ok";
+    // ⚡ quelqu'un vient de marquer depuis le dernier passage → alerte + ligne qui clignote
+    board.up = new Set();
+    if (prev) { const old = new Map([...prev.top, ...prev.friends].map(r => [r.code, r.p]));
+      [...board.data.top, ...board.data.friends].forEach(r => { const o = old.has(r.code) ? old.get(r.code) : 0;
+        if (r.code !== me && r.p > o && !board.up.has(r.code)) { board.up.add(r.code); toast(t("wNews", { n: r.n, p: r.p - o })); } }); }
+    const r = board.data && board.data.me && board.data.me.r;              // meilleure place jamais atteinte (trophées podium)
+    if (r && (!settings.bestRank || r < settings.bestRank)) { settings.bestRank = r; save(); }
+  } catch (e) { board.state = "err"; }
+  renderBoard();
+}
+function renderBoard() {
+  const el = $("#board"); if (!el) return;
+  if (!settings.world) {
+    el.innerHTML = `<p class="hint">${t("wJoinH")}</p><button class="btn yes" id="wJoin" style="margin-top:12px">${t("wJoin")}</button>`;
+    $("#wJoin").onclick = joinBoard;
+    return;
+  }
+  if (board.state === "loading" && !board.data) { el.innerHTML = `<p class="hint px" style="font-size:.6rem">${t("wLoading")}</p>`; return; }
+  if (board.state === "err" && !board.data) {      // pas de serveur : on montre quand même ta ligne, et pourquoi le reste n'est pas là
+    el.innerHTML = `<p class="px" style="font-size:.55rem;margin:0 0 8px">${t("wMine")}</p>
+      <ol class="lb"><li class="me"><span>?</span><i style="background:${esc(profile.color)}" aria-hidden="true"></i><span>${esc(profile.name.toUpperCase())} · ${t("wMe")}</span><span>${weekScore()}</span></li></ol>
+      <p class="hint" style="margin-top:12px">${t("wErr")}</p><button class="btn" id="wRetry" style="margin-top:10px">↻</button>`;
+    $("#wRetry").onclick = syncBoard; return;
+  }
+  const d0 = board.data || { top: [], friends: [], me: null, total: 0 }, me = myCode();
+  // pas encore de points cette semaine : on te montre quand même, en bas, à 0
+  const d = Object.assign({}, d0, { me: d0.me || { r: "–", code: me, n: (profile.name || "").toUpperCase(), c: profile.color, p: weekScore() } });
+  const row = r => `<li class="${r.code === me ? "me" : ""}${board.up && board.up.has(r.code) ? " up" : ""}"><span>${r.r}.</span><i style="background:${esc(r.c)}" aria-hidden="true"></i><span>${esc(r.n)}${r.code === me ? " · " + t("wMe") : ""}</span><span>${r.p}</span></li>`;
+  const tabs = `<div class="chips" style="margin-bottom:10px">${["world", "friends"].map(k => `<button class="chip ${board.tab === k ? "on" : ""}" data-tab="${k}">${t(k === "world" ? "wWorld" : "wFriends")}</button>`).join("")}</div>`;
+  let body;
+  if (board.tab === "world") {
+    const list = d.top.slice(0, 50), meIn = d.me && list.some(r => r.code === me);
+    body = `<ol class="lb">${list.map(row).join("")}${!meIn ? (list.length ? `<li class="gap">…</li>` : "") + row(d.me) : ""}</ol>` + (list.length ? "" : `<p class="hint" style="margin-top:8px">${t("wEmpty")}</p>`);
+  } else {
+    const list = [...d.friends, ...(d.me ? [d.me] : [])].filter((r, i, a) => a.findIndex(x => x.code === r.code) === i).sort((a, b) => (+a.r || 1e9) - (+b.r || 1e9));
+    body = `<ol class="lb">${list.map(row).join("")}</ol>` + (list.length > 1 ? "" : `<p class="hint" style="margin-top:8px">${t("wNoFriends")}</p>`) +
+      `<p class="px" style="font-size:.55rem;margin:12px 0 8px">${t("wCode", { c: me })}</p>
+       <div class="row"><input class="field" id="fCode" maxlength="8" placeholder="${t("wAddP")}" style="font-size:.6rem"><button class="chip" id="fAdd">${t("wAdd")}</button></div>
+       <p class="hint" id="fMsg"></p>`;
+  }
+  // ⚡ EN DIRECT : les 5 dernières séances marquées cette semaine
+  const live = [...d.top, ...d.friends].filter((r, i, a) => r.t && a.findIndex(x => x.code === r.code) === i)
+    .sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 5);
+  const liveHtml = live.length ? `<p class="px live" style="font-size:.55rem;margin:14px 0 6px">${t("wLive")}</p><ul class="feed">${live.map(r =>
+    `<li><i style="background:${esc(r.c)}" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${r.p} pts</span><small>${ago(r.t)}</small></li>`).join("")}</ul>` : "";
+  el.innerHTML = tabs + body + liveHtml + `<p class="hint" style="margin-top:10px">${t("wReset")} · ${d.total || 0} ${t("wPlayers")}</p>`;
+  $$("[data-tab]").forEach(b => b.onclick = () => { board.tab = b.dataset.tab; renderBoard(); });
+  const add = $("#fAdd");
+  if (add) add.onclick = () => {
+    const c = $("#fCode").value.trim().toUpperCase();
+    if (!/^[A-F0-9]{8}$/.test(c) || c === me) { $("#fMsg").textContent = t("wBadCode"); return; }
+    settings.friends = [...new Set([...(settings.friends || []), c])].slice(0, 50); save(); syncBoard();
+  };
+}
+
+/* --- « ＋ Nouvelle routine » (depuis une vidéo Insta) --- */
+function renderBuilder() {
+  const rb = { name: "", link: "", format: "simple", moves: [], q: "" };
+  const draw = () => {
+    const q = rb.q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const list = EX.filter(e => !q || e[lang].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q));
+    sheet(`<div class="row"><h2 class="px">${t("rTitle")}</h2><button class="icon" id="rClose" aria-label="${t("close")}">✕</button></div>
+      <input class="field" id="rName" maxlength="30" placeholder="${t("rNameP")}" value="${esc(rb.name)}" aria-label="${t("rName")}">
+      <input class="field" id="rLink" type="url" inputmode="url" placeholder="${t("rLink")}" value="${esc(rb.link)}" aria-label="${t("rLink")}" style="font-family:var(--ui);font-size:.9rem">
+      <p class="hint">${t("rFormat")}</p>
+      <div class="chips wrapit">${Object.keys(FORMATS).map(f => `<button class="chip ${rb.format === f ? "on" : ""}" data-f="${f}">${t("f_" + f)}</button>`).join("")}</div>
+      <p class="hint">${t("rMoves")}</p>
+      <div class="picked">${rb.moves.map((m, i) => `<button data-rm="${i}">${i + 1}. ${esc(moveName(m))} ✕</button>`).join("")}</div>
+      <input class="field" id="rQ" placeholder="${t("rSearch")}" value="${esc(rb.q)}" style="font-family:var(--ui);font-size:.9rem">
+      <div class="grid">${list.map(e => `<button data-add="${e.id}">${esc(e[lang])}</button>`).join("")}</div>
+      <div class="row"><input class="field" id="rCustom" maxlength="30" placeholder="${t("rCustom")}" style="font-family:var(--ui);font-size:.9rem"><button class="chip" id="rCustomAdd">${t("rAdd")}</button></div>
+      <p class="hint" id="rMsg"></p>
+      <button class="btn yes" id="rOk">${t("rOk")}</button>`);
+    $("#rClose").onclick = closeSheet;
+    $("#rName").oninput = e => rb.name = e.target.value;
+    $("#rLink").oninput = e => rb.link = e.target.value;
+    $("#rQ").oninput = e => { rb.q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $("#rQ"); n.focus(); n.setSelectionRange(pos, pos); };
+    $$("[data-f]").forEach(b => b.onclick = () => { rb.format = b.dataset.f; draw(); });
+    $$("[data-add]").forEach(b => b.onclick = () => { rb.moves.push(b.dataset.add); draw(); });
+    $$("[data-rm]").forEach(b => b.onclick = () => { rb.moves.splice(+b.dataset.rm, 1); draw(); });
+    $("#rCustomAdd").onclick = () => { const v = $("#rCustom").value.trim().slice(0, 30); if (v) { rb.moves.push("c:" + v); draw(); } };
+    $("#rOk").onclick = () => {
+      if (rb.moves.length < 2) { $("#rMsg").textContent = t("rNeed"); return; }
+      const r = { id: "r" + Date.now().toString(36), name: rb.name.trim().slice(0, 30) || t("rTitle"), link: /^https?:\/\//i.test(rb.link.trim()) ? rb.link.trim() : "", format: rb.format, moves: rb.moves.slice(0, 30) };
+      routines.push(r); selected = r.id; save(); renderHome();
+    };
+  };
+  draw();
+}
+/* --- partage par lien (la routine est DANS le lien, aucun serveur) --- */
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+function shareRoutine(r) {
+  settings.shared = true; save();                                      // trophée « Routine partagée »
+  const url = location.origin + location.pathname + "#r=" + b64e(JSON.stringify({ n: r.name, l: r.link, f: r.format, m: r.moves }));
+  const fallback = () => sheet(`<h2 class="px">${t("share")}</h2><p class="hint">${t("copyHint")}</p><input class="field" readonly value="${esc(url)}" style="font-family:var(--ui);font-size:.8rem" onfocus="this.select()"><button class="btn" onclick="document.getElementById('sheet').hidden=true">${t("close")}</button>`);
+  if (navigator.share) navigator.share({ title: r.name, url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => sheet(`<p class="px" style="font-size:.65rem;line-height:2">${t("copied")}</p><button class="btn" id="okc">OK</button>`) || ($("#okc").onclick = closeSheet), fallback);
+  else fallback();
+}
+let pendingImport = null;
+function readImport() {
+  const m = location.hash.match(/^#r=([\w-]+)$/); if (!m) return null;
+  history_replace();
+  try {
+    const o = JSON.parse(b64d(m[1]));
+    const moves = (Array.isArray(o.m) ? o.m : []).filter(x => typeof x === "string" && (EXI[x] || /^c:.{1,30}$/.test(x))).slice(0, 30);
+    if (moves.length < 2) return null;
+    return { name: String(o.n || "Routine").slice(0, 30), link: typeof o.l === "string" && /^https?:\/\//i.test(o.l) ? o.l : "", format: FORMATS[o.f] ? o.f : "simple", moves };
+  } catch (e) { return null; }
+}
+function history_replace() { try { window.history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+function showImport(r) {
+  pendingImport = null;
+  sheet(`<h2 class="px">${t("impT")}</h2><p style="font-weight:800">${esc(t("impQ", { name: r.name, n: r.moves.length }))}</p>
+    <p class="hint">${r.moves.map(m => esc(moveName(m))).join(" · ")}</p>
+    <button class="btn yes" id="impOk">OK</button><button class="btn" id="impNo">${t("impNo")}</button>`);
+  $("#impOk").onclick = () => { const nr = { id: "r" + Date.now().toString(36), ...r }; routines.push(nr); selected = nr.id; save(); renderHome(); };
+  $("#impNo").onclick = closeSheet;
+}
+
+/* =====================================================================
+   SÉANCE : chrono qui enchaîne tout seul
+   ===================================================================== */
+let S = null, ticker = null;
+const now = () => performance.now();
+function startSession(sess) {
+  if (!sess.steps.length) return;
+  if (settings.verify) motionRequest(); else { MV.avail = false; MV.perm = "off"; }
+  unlockAudio(); wakeOn();
+  const prefix = [0]; sess.steps.forEach(s => prefix.push(prefix[prefix.length - 1] + s.dur));
+  S = { sess, steps: sess.steps, prefix, total: prefix[prefix.length - 1], idx: 0, phase: "cd", cdStart: now(), cdLast: null,
+        paused: false, endAt: 0, remaining: sess.steps[0].dur * 1000, lastSec: null, activeMs: 0, lastNow: now(),
+        mv: { effort: 0, active: 0, means: [], last: 0, cur: null } };
+  $("#cdHint").textContent = settings.verify ? t("phoneHint") : ""; $("#sMove").hidden = true;
+  $("#bPrev small").textContent = t("prev"); $("#bPause small").textContent = t("pause"); $("#bNext small").textContent = t("nxt"); $("#bStop small").textContent = t("stop");
+  $("#cdLbl").textContent = t("ready"); $("#cd").hidden = false; $("#session").hidden = false; $("#session").classList.remove("paused");
+  $("#sMine").hidden = !sess.link; if (sess.link) { $("#sMine").href = sess.link; $("#sMine").textContent = t("mine"); }
+  renderStep(); updateView();
+  clearInterval(ticker); ticker = setInterval(tick, 100); tick();
+}
+function tick() {
+  if (!S) return;
+  const tn = now(), dt = tn - S.lastNow; S.lastNow = tn;
+  if (S.paused) return;
+  S.activeMs += dt * SPEED;
+  if (S.phase === "cd") {
+    const el = (tn - S.cdStart) * SPEED, n = el < 3000 ? 3 - Math.floor(el / 1000) : 0;
+    if (n !== S.cdLast) { S.cdLast = n; $("#cdNum").textContent = n || t("goGo"); n ? sfx.blip() : sfx.go(); }
+    if (el >= 3800) { S.phase = "run"; $("#cd").hidden = true; begin(tn, false); motionFlush(); S.mv.last = tn; }
+    return;
+  }
+  if (tn - S.mv.last >= 1000) {            // une mesure par seconde réelle
+    S.mv.last = tn;
+    const st = S.steps[S.idx], mean = motionFlush();
+    if (st.kind === "pause" || st.kind === "water") S.mv.cur = null;
+    else { S.mv.effort++; S.mv.means.push(mean); S.mv.cur = mean >= (MOVE_MIN[st.kind] || .6); if (S.mv.cur) S.mv.active++; }
+    updateMove();
+  }
+  S.remaining = (S.endAt - tn) * SPEED;
+  while (S.remaining <= 0) {   // rattrape aussi le temps passé en arrière-plan
+    S.idx++;
+    if (S.idx >= S.steps.length) return finish();
+    begin(S.endAt, true);
+    S.remaining = (S.endAt - tn) * SPEED;
+  }
+  const sec = Math.ceil(S.remaining / 1000);
+  if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 3) { const el = $("#sTime"); el.animate && el.animate([{ transform: "scale(1.15)" }, { transform: "scale(1)" }], 300); } }
+  updateView();
+}
+function begin(base, fx) {
+  const st = S.steps[S.idx];
+  S.endAt = base + st.dur * 1000 / SPEED; S.remaining = st.dur * 1000; S.lastSec = st.dur;
+  renderStep(); if (fx) sfx.change();
+}
+function renderStep() {
+  const st = S.steps[S.idx], nx = S.steps[S.idx + 1];
+  $("#session").dataset.kind = st.kind;
+  $("#sBlock").textContent = st.block || S.sess.name;
+  $("#sName").textContent = st.name; $("#sTip").textContent = st.tip || "";
+  $("#sAva").dataset.demo = st.demo;
+  $("#sNext").textContent = nx ? t("nextIs", { name: nx.name }) : t("end");
+  const isRest = st.kind === "pause" || st.kind === "water";
+  $("#sSkip").hidden = !isRest; $("#sSkip").textContent = t("skip");
+  const target = isRest ? S.steps.slice(S.idx + 1).find(s => s.m) : st;          // en pause, la vidéo montre ce qui arrive
+  $("#sVideo").hidden = !(target && target.m);
+  if (target && target.m) { $("#sVideo").href = videoUrl(target.m); $("#sVideo").textContent = t("video"); }
+}
+function updateView() {
+  const st = S.steps[S.idx], rem = Math.max(0, S.remaining), done = S.prefix[S.idx] + (st.dur - rem / 1000);
+  $("#sTime").textContent = Math.ceil(rem / 1000);
+  $("#sRing").style.strokeDasharray = (100 * rem / (st.dur * 1000)).toFixed(2) + " 100";        // anneau (mode Classique)
+  $("#sTag").textContent = (lang === "fr" ? "ALLEZ " : "GO ") + (profile.name || "").toUpperCase() + " !";
+  $("#sBar").style.width = (100 * done / S.total).toFixed(2) + "%";
+  $("#sLeft").textContent = t("left", { t: fmt(S.total - done) });
+}
+function setPaused(p) {
+  if (!S || S.phase !== "run") return;
+  S.paused = p;
+  if (p) S.remaining = Math.max(0, (S.endAt - now()) * SPEED);
+  else { S.endAt = now() + S.remaining / SPEED; S.lastNow = now(); motionFlush(); S.mv.last = now(); }   // la pause ne compte pas
+  $("#session").classList.toggle("paused", p);
+  $("#bPause").innerHTML = `<span aria-hidden="true">${p ? "▶" : "⏸"}</span><small>${p ? t("resume") : t("pause")}</small>`;
+  updateView();
+}
+function goTo(i) {
+  if (!S || S.phase !== "run") return;
+  i = Math.max(0, i); if (i >= S.steps.length) return finish();
+  S.idx = i;
+  if (S.paused) { S.remaining = S.steps[i].dur * 1000; S.lastSec = S.steps[i].dur; renderStep(); } else begin(now(), true);
+  updateView();
+}
+function stopAll() { clearInterval(ticker); ticker = null; wakeOff(); motionOff(); $("#session").hidden = true; $("#cd").hidden = true; }
+function finish() {
+  const spent = S.activeMs / 1000, planned = S.total, today = dayKey(new Date()), sess = S.sess, verdict = motionVerdict(S.mv);
+  stopAll(); S = null;
+  const valid = spent >= planned * .5;                                  // anti-triche 1 : au moins la moitié du temps prévu
+  const lines = [], flags = {}, badgesBefore = new Set(badgeList().filter(b => b.on).map(b => b.id)); let pts = 0;
+  if (!valid) lines.push(t("pShort"));
+  else {
+    const doneToday = history.some(h => h.day === today && h.valid);
+    const st = Math.max(0, streak() - (doneToday ? 1 : 0)), last = history.filter(h => h.pts > 0 && h.day !== today).slice(-1)[0];   // série d'avant aujourd'hui
+    let full = sess.lazy ? 50 : 100; const parts = [sess.lazy ? t("pLazy") : t("pBase")];
+    const sb = Math.min(50, st * 10); if (sb) { full += sb; parts.push(t("pStreak", { n: sb })); }
+    if (last && (Date.now() - new Date(last.date)) / 864e5 >= 7) { full += 50; parts.push(t("pBack")); flags.back = true; }
+    // --- bonus de régularité (les mêmes pour tout le monde) ---
+    if (!history.some(h => h.valid)) { full += 50; parts.push(t("bFirst")); }
+    const newSt = isTraining(new Date()) ? st + 1 : st;
+    if (isTraining(new Date()) && newSt > 0 && newSt % 7 === 0) { full += 100; parts.push(t("bSeven", { n: newSt })); }
+    const m0 = monday(new Date()), wk = [...Array(7)].map((_, i) => { const d = new Date(m0); d.setDate(d.getDate() + i); return d; });
+    const train = wk.filter(isTraining), done = doneDays(); done.add(today);
+    const perfectAlready = history.some(h => h.perfect && monday(new Date(h.date)).getTime() === m0.getTime());
+    if (train.length >= 2 && !perfectAlready && train.every(d => dayKey(d) <= today && done.has(dayKey(d)))) { full += 200; parts.push(t("bPerfect")); flags.perfect = true; }
+    // Déclaratif : mêmes points pour tout le monde. Les capteurs (option) ajoutent seulement un badge ✅.
+    const todayPts = history.filter(h => h.day === today).reduce((s, h) => s + h.pts, 0);
+    pts = Math.max(0, full - todayPts);                                 // une seule séance comptée par jour
+    if (pts === 0) lines.push(t("pAgain")); else lines.push(...parts);
+    if (settings.verify) lines.push(t(verdict.key, { p: verdict.p }));
+  }
+  history.push({ date: new Date().toISOString(), day: today, dur: Math.round(spent), pts, valid,
+    verified: !!settings.verify && verdict.ok, move: settings.verify ? verdict.p : null, name: sess.name,
+    lazy: !!sess.lazy, back: !!flags.back && pts > 0, perfect: !!flags.perfect && pts > 0 });
+  save(); sfx.win();
+  if (pts > 0 && settings.world) pushScore().then(() => { board.at = 0; }, () => {});   // envoi anonyme des points de la semaine
+  const newBadges = badgeList().filter(b => b.on && !badgesBefore.has(b.id));
+  $("#tabs").hidden = true; screen.className = "wrap win";
+  screen.innerHTML = `
+    <div class="stage"><canvas data-ava data-demo="jumpHigh" aria-hidden="true"></canvas></div>
+    <h1 class="px title">${t("win")}</h1>
+    <p class="hint">${t("doneIn", { t: fmt(spent) })}</p>
+    <div class="pts">+${pts} ${t("pts")}</div>
+    <ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}<li style="color:var(--accent)">${t("weekScore", { n: weekScore() })} · 🔥 ${streak()}</li></ul>
+    ${newBadges.map(b => `<p class="px" style="font-size:.6rem;color:var(--accent);margin:0">${b.ic} ${t("newBadge")} : ${esc(b.name)}</p>`).join("")}
+    <button class="btn yes" id="home">${t("home")}</button>`;
+  $("#home").onclick = () => setTab("play");
+  if (pts > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) pixelBurst();
+}
+$("#bPause").onclick = () => S && setPaused(!S.paused);
+$("#bNext").onclick = () => S && goTo(S.idx + 1);
+$("#bPrev").onclick = () => S && goTo(S.idx - 1);
+$("#sSkip").onclick = () => S && goTo(S.idx + 1);
+$("#bStop").onclick = function () { armed(this, `<span>✋</span><small>${t("sure")}</small>`, () => { stopAll(); S = null; renderHome(); }); };
+document.addEventListener("keydown", e => {
+  if (!S || S.phase !== "run" || (e.target.closest && e.target.closest("input"))) return;
+  if (e.code === "Space") { e.preventDefault(); setPaused(!S.paused); }
+  else if (e.key === "ArrowRight") goTo(S.idx + 1); else if (e.key === "ArrowLeft") goTo(S.idx - 1);
+});
+
+/* ---------------- feu d'artifice pixel ---------------- */
+function pixelBurst() {
+  const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true");
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;image-rendering:pixelated";
+  document.body.appendChild(c);
+  const W = c.width = Math.ceil(innerWidth / 4), H = c.height = Math.ceil(innerHeight / 4), x = c.getContext("2d");
+  const cols = ["#ffcc00", "#ff3d6e", "#2bd96b", "#3ab8ff", "#a66bff", "#f4f1ff"];
+  const P = Array.from({ length: 90 }, () => ({ x: W / 2, y: H * .35, vx: (Math.random() - .5) * 3.2, vy: -Math.random() * 3 - .5, c: cols[Math.random() * cols.length | 0] }));
+  const t0 = performance.now();
+  (function f(t) {
+    x.clearRect(0, 0, W, H);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .06; x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); });
+    if (t - t0 < 2600 && document.body.contains(c)) requestAnimationFrame(f); else c.remove();
+  })(t0);
+}
+
+/* ---------------- démarrage ---------------- */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname !== "localhost")
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+pendingImport = readImport();
+if (!profile) renderOnboarding(1); else { renderHome(); if (pendingImport) showImport(pendingImport); }
+window.__acier = { motionOn, dailySession, currentSession, streak, weekScore, get history() { return history; }, EX, D, get S() { return S; } };
+})();
+</script>
+</body>
+</html>
